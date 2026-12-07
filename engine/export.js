@@ -46,7 +46,7 @@ function applyState(st, noRegen) {
   return true;
 }
 
-function savePNG() { download(`nanhwa-${P.seed}-${stamp()}.png`, compositeCanvas().toDataURL('image/png')); }
+function savePNG() { download(`orchid-${P.seed}-${stamp()}.png`, compositeCanvas().toDataURL('image/png')); }
 // 고화질: 같은 장면을 S배로 다시 그림 (바람에 흔들린 그 순간의 모양). 캔버스 최대 크기를 넘으면 배율을 낮춤
 async function savePNGHi(S) {
   S = Math.max(2, S | 0 || 2);
@@ -58,7 +58,7 @@ async function savePNGHi(S) {
     const g = t.getContext('2d'); g.drawImage(pic, 0, 0);
     if (window.Inscribe && Inscribe.renderHi) g.drawImage(Inscribe.renderHi(pic.width / $('cv').width), 0, 0);
     const blob = await new Promise(r => t.toBlob(r, 'image/png'));
-    download(`nanhwa-${P.seed}-${stamp()}-x${pic.width / $('cv').width}.png`, URL.createObjectURL(blob));
+    download(`orchid-${P.seed}-${stamp()}-x${pic.width / $('cv').width}.png`, URL.createObjectURL(blob));
     busy(T('exp.hiDone', { s: pic.width / $('cv').width, w: t.width, h: t.height }));
   } catch (e) { busy(T('exp.hiFail', { msg: e.message })); }
 }
@@ -76,7 +76,7 @@ body{display:flex;align-items:center;justify-content:center}img{max-width:96vw;m
 <script>
 document.getElementById('open').href = ${JSON.stringify(GEN_URL)} + '#state=' + encodeURIComponent(document.getElementById('nanhwa-state').textContent);
 </script></body></html>`;
-  download(`nanhwa-${P.seed}-${stamp()}.html`, URL.createObjectURL(new Blob([html], { type: 'text/html' })));
+  download(`orchid-${P.seed}-${stamp()}.html`, URL.createObjectURL(new Blob([html], { type: 'text/html' })));
 }
 function loadFile(file) {
   const rd = new FileReader();
@@ -100,7 +100,7 @@ async function saveWebM() {
   rec.start(); busy(T('exp.rec'));
   await new Promise(r => setTimeout(r, 8000));
   rec.stop(); await done; on = false; P.windOn = wasWind;
-  download(`nanhwa-${P.seed}-${stamp()}.webm`, URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })));
+  download(`orchid-${P.seed}-${stamp()}.webm`, URL.createObjectURL(new Blob(chunks, { type: 'video/webm' })));
   busy('');
 }
 
