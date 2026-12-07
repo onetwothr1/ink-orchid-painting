@@ -13,7 +13,8 @@
 const $ = id => document.getElementById(id);
 const busy = msg => { const b = $('busy'); if (b) b.textContent = msg || ''; };
 const T = (k, v) => (window.I18N ? I18N.t(k, v) : k);
-const BASE = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');      // 생성기 폴더
+// 내보낸 HTML 의 '이어서 편집하기' 는 늘 공개 생성기로 (사용자 2026-12-07: 만든 컴퓨터의 로컬 경로가 파일에 남거나 다른 컴퓨터에서 깨지지 않게)
+const GEN_URL = 'https://onetwothr1.github.io/ink-orchid-painting/orchid-generator.html';
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
 
 function compositeCanvas(maxW) {
@@ -70,15 +71,10 @@ function saveHTML() {
 body{display:flex;align-items:center;justify-content:center}img{max-width:96vw;max-height:92vh;box-shadow:0 6px 40px rgba(0,0,0,.55)}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:8px 14px;background:rgba(27,25,22,.85);font-size:12px}a{color:#d9a26b}</style></head>
 <body><img alt="${T('exp.html.alt')}" src="${img}">
-<div id="bar">${T('exp.html.bar')} <a id="open" href="#">${T('exp.html.open')}</a> (${T('exp.html.base')}: <span id="base"></span>)</div>
+<div id="bar">${T('exp.html.bar')} <a id="open" href="#">${T('exp.html.open')}</a></div>
 <script type="application/json" id="nanhwa-state">${st}</script>
 <script>
-const BASE = ${JSON.stringify(BASE)};
-const url = BASE + 'orchid-generator.html#state=' + encodeURIComponent(document.getElementById('nanhwa-state').textContent);
-document.getElementById('open').href = url; document.getElementById('base').textContent = BASE;
-// 생성기가 그 자리에 있으면 바로 그 상태로 열기 (바람·편집 가능). 없으면 이 그림만 보여 줌
-const t = document.createElement('script'); t.src = BASE + 'engine/calligraphy-texts.js';
-t.onload = () => location.replace(url); document.head.appendChild(t);
+document.getElementById('open').href = ${JSON.stringify(GEN_URL)} + '#state=' + encodeURIComponent(document.getElementById('nanhwa-state').textContent);
 </script></body></html>`;
   download(`nanhwa-${P.seed}-${stamp()}.html`, URL.createObjectURL(new Blob([html], { type: 'text/html' })));
 }

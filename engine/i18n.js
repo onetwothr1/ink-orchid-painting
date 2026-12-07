@@ -134,7 +134,7 @@ const ko = {
   'exp.frames': '장면 찍는 중 {k}/{n}', 'exp.gifPrep': '움짤 준비 중…', 'exp.gifLib': 'GIF 인코더(gifenc)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요',
   'exp.gifEnc': 'GIF 만드는 중 {k}/{n}', 'exp.noRec': '이 브라우저는 동영상 녹화를 지원하지 않습니다', 'exp.rec': '동영상 녹화 중 (8초)…',
   'exp.hiBusy': '고화질 {s}배로 그리는 중…', 'exp.hiDone': '고화질 {s}배 저장: {w}×{h}px', 'exp.hiFail': '고화질 저장 실패: {msg}',
-  'exp.html.title': '난화 {seed}', 'exp.html.alt': '난화', 'exp.html.bar': '이 파일은 난화 생성기의 그림과 상태를 담고 있습니다.',
+  'exp.html.title': '난화 {seed}', 'exp.html.alt': '난화', 'exp.html.bar': '이 파일은 묵란 생성기의 그림과 상태를 담고 있습니다.',
   'exp.html.open': '생성기에서 열어 이어서 편집하기', 'exp.html.base': '생성기',
 };
 // 번역 (검수·사용자 결정 반영 2026-12-05)
