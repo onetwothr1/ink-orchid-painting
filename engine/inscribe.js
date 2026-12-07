@@ -171,31 +171,74 @@ function pourEven(text, runs) {
   return out;
 }
 // 그릴 때: 본문 글자 크기 고르기 → 본문 붓기 → 남은 칸에 작은 둘째 글·관지. 장면(scene0)이 없거나 wrapRuns 가 없으면 false (예전 윤곽 쓰기로)
-function layoutWrap(body, kuan) {
+function layoutWrap(body, kuan, ksOnly) {
   const sc = scene0, C = spec.card, w = C.wrap, prm = spec.prm;
   if (!sc || typeof wrapRuns !== 'function' || !sc.plan || !sc.plan.text || !sc.plan.text.zone || typeof cv === 'undefined') return false;
   const pw = cv.width, ph = cv.height, sx = ins().width / pw, z = sc.plan.text.zone, gap = prm.gap || 1.06;
   const fmt = sc.layout && sc.layout.format === 'tall' ? 'tall' : 'album', m = Math.min(pw, ph);
   const L = s => s.replace(/\//g, '').length, sum = ol => ol.reduce((a, q) => a + q.n, 0);
-  const mode = spec.text.flow || 'auto';
+  const mode = userSplit() ? 'verse' : spec.text.flow || 'auto';
+  const uv = mode === 'verse' && body.indexOf('/') >= 0 ? body.split('/').filter(Boolean) : null;   // 사용자가 나눈 줄: 줄 수·줄 길이가 칸에 들어갈 때까지 글자를 줄임
+  const fitV = ol => !uv || (uv.length <= ol.length && uv.every((l, i) => l.length <= ol[i].n));
   const cgK = C.colGap0 && prm.colGap ? prm.colGap / C.colGap0 : 1, cgO = cgK !== 1 ? { colGap: 1.22 * cgK } : undefined;   // 줄 간격 슬라이더 (UI5): 사양을 지을 때의 값 대비. 옛 사양·움직이지 않으면 1
   // 1. 본문: 가장 큰 글자부터 줄여 가며, 본문 덩이 칸 × 채움 비율 f0 이 글 길이를 넘는 첫 크기
-  let cs = m * WRAP.csMax[fmt], top = [];
-  const need0 = L(body);
-  if (need0) for (let k = 0; k < 60; k++) {
-    top = wrapTop(wrapRuns(sc, pw, ph, cs, cgO), z, cs);
-    if (sum(top) * w.f0 >= need0 || cs * 0.95 < m * WRAP.csMin) break;
-    cs *= 0.95;
+  const need0 = L(body), szW = prm.size > 0 ? prm.size : 1;
+  // 관지 크기는 화제 크기 슬라이더와 따로: 크기 1 로 한 번 배치해 그때의 관지 크기를 씀 (둘째 글 자리에 따라 관지 크기가 달라지므로)
+  let ksFix = 0;
+  if (kuan && szW !== 1 && !ksOnly) { prm.size = 1; try { ksFix = layoutWrap(body, kuan, true) || 0; } finally { prm.size = szW; } }
+  const fitMain = s => {                                                  // 시작 크기(기본 최대 × s)에서 칸에 들어갈 때까지 줄임
+    let c = m * WRAP.csMax[fmt] * s, tp = [];
+    if (need0) for (let k = 0; k < 60; k++) {
+      tp = wrapTop(wrapRuns(sc, pw, ph, c, cgO), z, c);
+      if ((sum(tp) * w.f0 >= need0 && fitV(tp)) || c * 0.95 < m * WRAP.csMin) break;
+      c *= 0.95;
+    }
+    return { cs: c, top: tp };
+  };
+  const mainStrs = tp => {                                                // 본문 줄 나누기
+    let strs = pourCols(body, tp, C.script, C.irrU ?? (C.irr || (window.TF2_OFF ? 0 : (C.rag ?? 1) * 0.25)), C.rs, mode);   // irrU: 사용자가 정한 줄 길이 들쭉날쭉 (UI5)
+    if (strs.length > 1 && strs[strs.length - 1].length < 3 && mode !== 'verse') strs = pourEven(body, tp);   // 끝 줄에 한두 글자만 남으면 고르게
+    return strs;
+  };
+  // 화제 크기 슬라이더(사용자 2026-12-07): 크기 1 의 결과(b1) × size 이하의 고정 눈금(기본 최대 × 1.01^j)에서 담기는 가장 큰 크기 → 실제 크기가 size 에 대해 단조.
+  //  줄이면 목표 크기 그대로(담기지 않으면 더 작게), 키우면 담기는 만큼만 (안 되면 크기 1 그대로)
+  let best = fitMain(1);
+  const b1 = best.cs;
+  if (need0 && szW !== 1) {
+    const c0 = m * WRAP.csMax[fmt], G = Math.log(1.01), lo = szW > 1 ? b1 * 1.0001 : b1 * 0.3;
+    // 좌우로 오가지 않게: 크기 1 의 본문(줄마다 같은 글자)을 오른끝(첫 줄)을 축으로 줄이고 늘린 것이 빈 곳에 담기면 그것을 씀. 안 될 때만 다시 흘려 넣되 줄 수가 같을 때만
+    const t1 = best.top, s1 = t1.length ? mainStrs(t1) : [], Ax = t1.length ? Math.max(...t1.map(q => q.x)) + b1 / 2 : 0;
+    const copyAt = c => {
+      if (!s1.length || s1.length > t1.length) return null;
+      const out = [];
+      for (let j = 0; j < s1.length; j++) {
+        const q = t1[j], x = +(Ax + (q.x - Ax) * c / b1).toFixed(1), n = freeRun(sc, pw, ph, x, q.y0, c, { gap: 0.3, step: 1.06, yMax: z.y1, block: [] });
+        if (n < s1[j].length) return null;
+        out.push({ x, y0: q.y0, y1: +(q.y0 + n * c * 1.06).toFixed(1), n });
+      }
+      return out;
+    };
+    let got = null;
+    for (let j = Math.floor(Math.log(szW * b1 / c0) / G + 1e-9); !got; j--) {
+      const c = c0 * Math.exp(j * G); if (c <= lo) break;
+      const cp = copyAt(c); if (cp) { got = { cs: c, top: cp, strs: s1 }; break; }
+      const tp = wrapTop(wrapRuns(sc, pw, ph, c, cgO), z, c);
+      if (sum(tp) * w.f0 >= need0 && fitV(tp) && (!s1.length || mainStrs(tp).length === s1.length)) got = { cs: c, top: tp };
+    }
+    if (got) best = got;
+    else if (szW < 1) { const c = szW * b1; best = { cs: c, top: wrapTop(wrapRuns(sc, pw, ph, c, cgO), z, c) }; }
   }
+  let cs = best.cs, top = best.top;
+  C.fitS = +(cs / (m * WRAP.csMax[fmt])).toFixed(3);                     // 본문 실제 글자 크기 / 기본 최대 (진단용)
   const parts = [];                                                      // { str, x, y0, cs, room } (그림 좌표)
   let block = [];
   if (need0 && top.length) {
-    let strs = pourCols(body, top, C.script, C.irrU ?? (C.irr || (window.TF2_OFF ? 0 : (C.rag ?? 1) * 0.25)), C.rs, mode);   // irrU: 사용자가 정한 줄 길이 들쭉날쭉 (UI5)
-    if (strs.length > 1 && strs[strs.length - 1].length < 3 && mode !== 'verse') strs = pourEven(body, top);   // 끝 줄에 한두 글자만 남으면 고르게
+    const strs = best.strs || mainStrs(top);
     strs.forEach((s, j) => parts.push({ str: s, x: top[j].x, y0: top[j].y0, cs, room: top[j].n * cs * gap }));
     block = parts.map(p => ({ x0: p.x - cs * 0.85, x1: p.x + cs * 0.85, y0: p.y0 - cs * 0.5, y1: p.y0 + p.str.length * cs * gap + cs * 0.6 }));
   }
   const nMain = parts.length, lastX = nMain ? parts[nMain - 1].x : z.x1;
+  if (nMain) C.bx = [+(Math.min(...parts.map(p => p.x)) - cs / 2).toFixed(1), +(Math.max(...parts.map(p => p.x)) + cs / 2).toFixed(1)];   // 진단용: 본문 덩이 좌우 끝 (그림 좌표)
   const A = window.TF2_OFF ? 0 : (C.rag ?? 1);
   if (!window.TF2_OFF) {                                                  // 본문 줄 들쭉날쭉 (REPORT2 3). 막을 사각형도 바뀐 자리로
     ragParts(parts, A, C.script === 'flow', C.rs + 911, gap);
@@ -253,12 +296,13 @@ function layoutWrap(body, kuan) {
     parts.push(...p2);
   }
   if (kuan) {
-    const ks = (cs1 || cs * 0.6) * kr, n2 = parts.length - nMain, last = n2 ? parts[parts.length - 1] : null, lr = n2 ? runs1[n2 - 1] : null;
+    const ks = ksFix || (cs1 || cs * 0.6) * kr, n2 = parts.length - nMain, last = n2 ? parts[parts.length - 1] : null, lr = n2 ? runs1[n2 - 1] : null;
     const endY = last ? last.y0 + last.str.length * last.cs * (last.gap || gap) : 0;
     if (last && endY + cs1 * 0.6 + kuan.length * ks * gap <= lr.y1) kPart = { str: kuan, x: last.x, y0: endY + cs1 * 0.6, cs: ks };   // 둘째 글 마지막 줄 밑
     else if (runs1[n2] && kuan.length * ks * gap <= runs1[n2].y1 - runs1[n2].y0) kPart = { str: kuan, x: runs1[n2].x + (cs1 - ks) * 0.3, y0: runs1[n2].y0 + (n2 ? cs1 * 0.8 : 0), cs: ks };
-    else if (nMain) { const p = parts[nMain - 1]; kPart = { str: kuan, x: p.x - cs * 0.95, y0: p.y0 + cs, cs: cs * kr }; }   // 칸이 없으면 본문 끝 줄 왼쪽 (예전과 같은 자리)
+    else if (nMain) { const p = parts[nMain - 1]; kPart = { str: kuan, x: p.x - cs * 0.95, y0: p.y0 + cs, cs: ksFix || cs * kr }; }   // 칸이 없으면 본문 끝 줄 왼쪽 (예전과 같은 자리)
   }
+  if (ksOnly) return kPart ? kPart.cs : 0;
   // 3. 쓰기 (글씨 캔버스 좌표로 sx 배). 흘림은 줄마다 실제 길이가 칸을 넘으면 같은 덩이의 글자를 같이 줄임
   const lp = Object.assign({}, prm, { layout: 'verse' });
   const write = (p, seed) => {
@@ -278,7 +322,7 @@ function layoutWrap(body, kuan) {
   parts.forEach((p, j) => { const e = write(p, spec.seed + j * 17); tS.push(...e.st); lastP = p; textEnd = e.end; });
   base.text = tS.length ? { strokes: tS, an: { x: lastP.x * sx, y: textEnd, cs: cs * sx } } : null;
   if (kPart) { const e = write(kPart, spec.seed + parts.length * 17); base.kuan = { strokes: e.st, an: { x: kPart.x * sx, y: e.end, cs: kPart.cs * sx } }; }
-  Object.assign(C, { fitK: 1, wcs: +(cs * sx).toFixed(1), wcs1: +(cs1 * sx).toFixed(1), wcols: nMain, wcols2: parts.length - nMain, wsecond: !!body2 });
+  Object.assign(C, { kcs: +(kPart ? kPart.cs / (m * WRAP.csMax[fmt]) : 0).toFixed(3), fitK: 1, wcs: +(cs * sx).toFixed(1), wcs1: +(cs1 * sx).toFixed(1), wcols: nMain, wcols2: parts.length - nMain, wsecond: !!body2 });
   return true;
 }
 // ───────────────────────── 그림 맞춤: 계획 값 → 글귀 점수 (영역 모드만) ─────────────────────────
@@ -366,6 +410,11 @@ function pourCols(text, outline, script, irr, seed, mode = 'auto') {
   const r = mulberry32(seed), lines = text.split('/').filter(Boolean), all = lines.join('');
   const fitsVerse = lines.length <= outline.length && lines.every((l, i) => l.length <= outline[i].n);
   if (mode === 'verse' && fitsVerse) return lines.slice();
+  if (mode === 'verse' && lines.length <= outline.length) {              // 줄이 칸보다 긴 줄만 (칸 수대로) 쪼개 담음. 줄 경계는 그대로, 다 못 담으면 아래로
+    const o = []; let j = 0;
+    for (const l of lines) { const n = Math.max(1, (outline[j] || outline[outline.length - 1]).n), k = Math.ceil(l.length / n), sz = Math.ceil(l.length / k); for (let a = 0; a < l.length; a += sz) { o.push(l.slice(a, a + sz)); j++; } }
+    if (o.length <= outline.length) return o;
+  }
   if (mode === 'auto' && script !== 'flow' && fitsVerse) return lines.slice();
   if (mode === 'flow') irr = 0;
   const cols = []; let i = 0;
@@ -488,22 +537,95 @@ function layoutCard(body, kuan) {
   const C = spec.card, prm = spec.prm, kr = prm.kuanRatio;
   const need = body.replace(/\//g, '').length + (kuan && C.outline.length <= 1 ? Math.ceil(kuan.length * kr) + 1 : 0);
   // 배치 '시구마다 한 줄'(verse): 시구 수만큼 줄이 있고 줄마다 그 시구가 들어가게 윤곽을 줄임 (예전에는 카드 배치가 spec.text.flow 를 읽지 않아 바꿔도 그대로였음)
-  const mode = spec.text.flow || 'auto', verses = body.split('/').filter(Boolean), kLine = kuan && C.outline.length <= 1 ? 1 : 0;
+  const mode = userSplit() ? 'verse' : spec.text.flow || 'auto', verses = body.split('/').filter(Boolean), kLine = kuan && C.outline.length <= 1 ? 1 : 0;
   const okV = mode === 'verse' && verses.length > 1 ? q => q.length >= verses.length + kLine && verses.every((l, i) => l.length <= q[i].n) : null;
   // 글이 윤곽보다 길면 먼저 같은 글자 크기로 줄을 아래로 늘리고 옆에 줄을 더함(실제 빈 곳만). 그래도 모자랄 때만 fitOutline 이 글자를 줄임 (REPORT2 2)
   const g = geoOf();
   // 줄 간격 슬라이더 (UI5): 윤곽 줄 자리는 계획이 정하므로, 사양을 지을 때의 줄 간격(colGap0) 대비 바뀐 비율만큼 첫 줄 기준으로 넓히고 좁힘. 옛 사양(colGap0 없음)·움직이지 않으면 그대로
   const cgK = C.colGap0 && prm.colGap ? prm.colGap / C.colGap0 : 1;
   const ol0 = cgK !== 1 && C.outline.length > 1 ? C.outline.map(q => Object.assign({}, q, { x: +(C.outline[0].x + (q.x - C.outline[0].x) * cgK).toFixed(1) })) : C.outline;
-  const fit = g && !okV ? fitGrow(ol0, need, C.cs, prm.gap, prm.colGap, g) : fitOutline(ol0, need, C.cs, prm.gap, prm.colGap, okV), ol = fit.ol, cs = fit.cs;
-  const A = g ? (C.rag || 0) : 0;                                         // 들쭉날쭉 정도 (영역 계획 사양에만 있음. 옛 사양·default 는 0)
-  const strs = body ? pourCols(body, ol, C.script, C.irrU ?? (C.irr || A * 0.2), C.rs, mode) : [];   // irrU: 사용자가 정한 줄 길이 들쭉날쭉 (UI5)
+  // 화제 크기 슬라이더(calli.size, 사용자 2026-12-07): 크기 1 의 결과(b1)를 기준으로 목표 글자 크기 = size × b1.
+  //  목표 이하의 고정 눈금(계획 글자 크기 × 1.01^j)에서 담기는 가장 큰 크기를 씀 → 실제 크기가 size 에 대해 단조(줄이면 줄고, 키우면 커지거나 그대로).
+  //  예전에는 윤곽을 size 배로 깐 뒤 다시 줄여, 줄 수가 칸 수로 끊기는 경계(0.5 등)에서 튀고, 시구마다 한 줄이면 거의 안 바뀌었음
+  const cap = q => q.reduce((a, c) => a + c.n, 0);
+  const sz = prm.size > 0 ? prm.size : 1;
+  const scaled = c => (c === C.cs ? ol0 : fitOutline(ol0, Infinity, C.cs, prm.gap, prm.colGap, null, c / C.cs).ol);   // 계획 윤곽을 c 크기로 다시 깖 (줄 자리 범위는 그대로)
+  const layA = c => { const gr = g ? growOutline(scaled(c), need, c, prm.gap, prm.colGap, g) : scaled(c); return cap(gr) >= need ? gr : null; };
+  // 시구마다 한 줄(직접 개행 포함): 줄마다 그 시구 길이만큼 실제 빈 곳(freeRun)이 있으면 담김. 윤곽 줄이 모자라면 같은 간격으로 옆에 줄을 더하고,
+  //  첫 줄 자리가 막혔으면 한 줄 옆에서 시작해 봄. 예전에는 원래 윤곽 칸(줄 길이·줄 수) 안에서만 줄여 자동 배치보다 글자가 훨씬 작았음
+  const needV = j => (j < verses.length ? verses[j].length : Math.ceil(kuan.length * kr) + 1);
+  const layV = c => {
+    const b = scaled(c), nv = verses.length + kLine;
+    if (!g) return b.length >= nv && verses.every((l, j) => l.length <= b[j].n) ? b : null;
+    let d = b.length > 1 ? (b[b.length - 1].x - b[0].x) / (b.length - 1) : -c * prm.colGap;
+    if (Math.abs(d) < c * 1.1) d = (d > 0 ? 1 : -1) * c * prm.colGap;
+    const yAt = x => (ol0.reduce((p, q) => (Math.abs(q.x - x) < Math.abs(p.x - x) ? q : p))).y0;   // 줄 위끝: 가장 가까운 원래 줄 (fitOutline 과 같음)
+    const at = (x0, dd) => {                                             // 첫 줄을 x0 에 두고 dd 간격으로 nv(+관지 1) 줄
+      const out = [];
+      for (let j = 0; j <= nv; j++) {
+        const x = +(x0 + j * dd).toFixed(1), y0 = yAt(x), n = freeN(g, x, y0, c, prm.gap);
+        if (j < nv && n < needV(j)) return null;
+        if (j < nv || n > 0) out.push({ x, y0, n });
+      }
+      return out;
+    };
+    // 계획한 첫 줄 자리부터, 막혔으면 좌우로 조금씩(글자 ¼) 옮겨 가며 가장 가까운 자리 (자리를 옆으로 넓힘).
+    //  그래도 안 되면 줄 간격을 조금(0.94·0.88배까지) 좁혀 봄 — 글자를 줄이기 전에
+    const st = c * 0.25, lim = Math.ceil(Math.abs(d) * nv / st);
+    for (const f of [1, 0.94, 0.88]) {
+      const dd = Math.sign(d) * Math.max(Math.abs(d) * f, c * 1.05);
+      for (let i = 0; i <= lim; i++) for (const sg of i ? [1, -1] : [1]) { const o = at(b[0].x + sg * i * st, dd); if (o) return o; }
+    }
+    return null;
+  };
+  const lay0 = okV ? layV : layA, G = Math.log(1.01);
+  let lay = c => { const o = lay0(c); return o ? { ol: o } : null; };
+  const gridFit = (hi, lo) => {                                           // hi 이하 눈금에서 위로부터, lo 보다 큰 것 중 담기는 첫 크기
+    for (let j = Math.floor(Math.log(hi / C.cs) / G + 1e-9); ; j--) {
+      const c = C.cs * Math.exp(j * G);
+      if (c <= lo || c < C.cs * 0.12) return null;
+      const o = lay(c); if (o) return { ol: o.ol, strs: o.strs, cs: c, k: c / C.cs };
+    }
+  };
+  // 크기 1: 자동 배치는 예전 그대로(fitGrow·fitOutline). 시구마다 한 줄은 계획 크기 이하에서 담기는 가장 큰 크기
+  let fit = !okV ? (g ? fitGrow(ol0, need, C.cs, prm.gap, prm.colGap, g) : fitOutline(ol0, need, C.cs, prm.gap, prm.colGap, null))
+    : gridFit(C.cs, 0) || fitOutline(ol0, need, C.cs, prm.gap, prm.colGap, okV);
+  const b1 = fit.cs, A = g ? (C.rag || 0) : 0, irrV = C.irrU ?? (C.irr || A * 0.2);   // A: 들쭉날쭉 정도 (영역 계획 사양에만 있음. 옛 사양·default 는 0) · irrU: 사용자가 정한 줄 길이 들쭉날쭉 (UI5)
+  // 크기를 바꿔도 화제 덩이가 좌우로 오가지 않게 (사용자 2026-12-07 「슬라이더를 움직일 때마다 텍스트 위치가 좌우로 크게 왔다갔다」):
+  //  ① 크기 1 의 배치(줄마다 같은 글자)를 그림 가장자리 쪽 끝(덩이가 왼쪽 절반이면 왼끝, 아니면 오른끝)을 축으로 c/b1 배 줄이고 늘려 봄 — 줄 나눔·자리가 그대로
+  //  ② 그게 빈 곳에 안 담길 때만 다시 흘려 넣되(줄 길이가 바뀜), 줄 수가 크기 1 과 같고 같은 끝에 맞춰 옮긴 자리가 비어 있을 때만 씀 (줄 수가 바뀌면 덩이 폭이 크게 바뀌어 오가 보임)
+  if (sz !== 1 && body) {
+    const ol1 = fit.ol, strs1 = pourCols(body, ol1, C.script, irrV, C.rs, mode), u = Math.min(strs1.length, ol1.length);
+    const edge = (o, n, c) => { const xs = o.slice(0, n).map(q => q.x); return left ? Math.min(...xs) - c / 2 : Math.max(...xs) + c / 2; };
+    const xs1 = ol1.slice(0, u).map(q => q.x), left = (Math.min(...xs1) + Math.max(...xs1)) / 2 < ins().width / 2, Ax = edge(ol1, u, b1);
+    const copyAt = c => {
+      const k = c / b1, out = [];
+      for (let j = 0; j <= u && ol1[j]; j++) {
+        const q = ol1[j], x = +(Ax + (q.x - Ax) * k).toFixed(1), n = g ? freeN(g, x, q.y0, c, prm.gap) : Math.floor(q.n / k + 1e-6);
+        if (j < u && n < strs1[j].length) return null;
+        if (j < u || n > 0) out.push({ x, y0: q.y0, n });
+      }
+      return out;
+    };
+    const toEdge = (o, c) => {
+      const st = pourCols(body, o, C.script, irrV, C.rs, mode), n = Math.min(st.length, o.length);
+      if (n !== u) return null;
+      const dx = Ax - edge(o, n, c), sh = o.map(q => ({ x: +(q.x + dx).toFixed(1), y0: q.y0, n: q.n }));
+      return !g || sh.slice(0, n).every((q, j) => freeN(g, q.x, q.y0, c, prm.gap) >= st[j].length) ? sh : null;
+    };
+    lay = c => { const o = copyAt(c); if (o) return { ol: o, strs: strs1.slice(0, u) }; const r = lay0(c), e = r && toEdge(r, c); return e ? { ol: e } : null; };
+  }
+  if (sz < 1) fit = gridFit(sz * b1, 0) || { ol: scaled(sz * b1), cs: sz * b1, k: sz * b1 / C.cs };
+  else if (sz > 1) fit = gridFit(sz * b1, b1 * 1.0001) || fit;
+  const ol = fit.ol, cs = fit.cs;
+  const strs = body ? fit.strs || pourCols(body, ol, C.script, irrV, C.rs, mode) : [];
   const parts = [];                                                      // { str, x(중심), y0, cs, room }
   strs.forEach((str, j) => parts.push({ str, x: ol[j].x, y0: ol[j].y0, cs, room: (g ? Math.max(ol[j].n, freeN(g, ol[j].x, ol[j].y0, cs, prm.gap)) : ol[j].n) * cs * prm.gap }));
+  if (parts.length) C.bx = [+(Math.min(...parts.map(p => p.x)) - cs / 2).toFixed(1), +(Math.max(...parts.map(p => p.x)) + cs / 2).toFixed(1)];   // 진단용: 화제 덩이 좌우 끝
   ragParts(parts, A, C.script === 'flow', C.rs + 911, prm.gap);
   let kPart = null;
   if (kuan) {
-    const ks = cs * kr, last = parts[parts.length - 1], H = ins().height;
+    const ks = b1 * kr, last = parts[parts.length - 1], H = ins().height;   // 관지 크기는 화제 크기 슬라이더와 따로 (크기 1 의 화제 글자 기준)
     const endY = last ? last.y0 + last.str.length * cs * prm.gap : null;
     if (last && endY + cs * 0.5 + kuan.length * ks * prm.gap < Math.min(H * 0.97, (ol[parts.length - 1].y0 + ol[parts.length - 1].n * cs * prm.gap) + cs))
       kPart = { str: kuan, x: last.x, y0: endY + cs * 0.5, cs: ks };
@@ -537,24 +659,29 @@ function layoutCard(body, kuan) {
   parts.forEach((p, j) => { const w = write(p, spec.seed + j * 17); tS.push(...w.st); lastX = p.x; textEnd = w.end; });
   base.text = tS.length ? { strokes: tS, an: { x: lastX, y: textEnd, cs } } : null;
   if (kPart) { const w = write(kPart, spec.seed + parts.length * 17); base.kuan = { strokes: w.st, an: { x: kPart.x, y: w.end, cs: kPart.cs } }; }
-  spec.card.fitK = fit.k;                                               // 1 이 아니면 글이 칸보다 길어 고르게 줄였음
+  spec.card.fitK = fit.k; spec.card.fitS = +(cs / C.cs).toFixed(3); spec.card.kcs = +(b1 * kr / C.cs).toFixed(3);   // fitS: 계획 글자 크기 대비 실제 배율                                              // 1 이 아니면 글이 칸보다 길어 고르게 줄였음
 }
 // 글 상자: 사용자가 정한 상자(옛 저장 파일)가 있으면 그대로, 없으면 빈 곳 안에서 글자 크기 상한까지 맞춤
 function boxPx(body, kuan) {
-  const c = ins(), W = c.width, H = c.height, prm = Object.assign({}, spec.prm, { layout: spec.text.flow });   // 배치 방식 문자열은 prm.layout, 흘림 정도는 prm.flow(0..1, 글씨 층)
-  if (spec.box) return { x: spec.box.x * W, y: spec.box.y * H, w: spec.box.w * W, h: spec.box.h * H, prm };
+  const c = ins(), W = c.width, H = c.height, prm = Object.assign({}, spec.prm, { layout: userSplit() ? 'verse' : spec.text.flow });   // 배치 방식 문자열은 prm.layout, 흘림 정도는 prm.flow(0..1, 글씨 층)
+  const sz = prm.size > 0 ? prm.size : 1, kr = prm.kuanRatio || 0.55;
+  // 화제 크기 슬라이더는 화제만: 관지는 크기 1 일 때의 크기로 (글씨 층은 관지를 화제 글자 × kuanRatio 로 쓰므로 그 비율을 되돌림)
+  if (spec.box) return { x: spec.box.x * W, y: spec.box.y * H, w: spec.box.w * W, h: spec.box.h * H, prm: Object.assign(prm, { kuanRatio: kr / sz }) };
   const v = spec.void, vx = v.x * W, vy = v.y * H, vw = v.w * W, vh = v.h * H;
-  const fit = Calli.columnsFor(body, vw, vh, prm, kuan);
+  const fit = Calli.columnsFor(body, vw, vh, Object.assign({}, prm, { size: 1 }), kuan);   // 빈 곳에 담기는 가장 큰 글자
   const onlyKuan = !kuan && spec.kuan.on && body === spec.kuan.str;
-  const k = Math.min(1, (onlyKuan ? 0.032 : spec.capCs) * H / fit.cs);
+  // 크기 1: 상한(capCs)까지. size 배로 줄이고 키우되 빈 곳에 담기는 크기는 넘지 않음 (예전: 상한에 막혀 키워도 그대로, 관지도 같이 바뀜)
+  const c1 = Math.min(fit.cs, (onlyKuan ? 0.032 : spec.capCs) * H), cT = onlyKuan ? c1 : Math.min(fit.cs, c1 * sz), k = cT / fit.cs;
   const w = Math.ceil(vw * k), h = Math.ceil(vh * k);
-  return { x: spec.right ? vx + vw - w : vx, y: vy + (vh - h) * spec.drop, w, h, prm };
+  return { x: spec.right ? vx + vw - w : vx, y: vy + (vh - h) * spec.drop, w, h, prm: Object.assign(prm, { size: 1, kuanRatio: kr * c1 / cT }) };
 }
 // 기존 배치(상자 안에 Calli.layoutText 한 번). 관지 획은 화제 획 뒤에 붙어 나오므로, 관지 자리에 빈 글자(' ')를 넣은 결과의 획 수로 가름
+let boxDiag = null;
 function layoutBox(text, kuanStr) {
   const body = text || kuanStr, kuan = text ? kuanStr : '';
   const b = boxPx(body, kuan), w = Math.max(8, Math.ceil(b.w)), h = Math.max(8, Math.ceil(b.h));
   const all = Calli.layoutText(body, w, h, b.prm, spec.seed, kuan), a = all.anchor;
+  boxDiag = { cs: a.cs, ks: a.ks };                                     // 진단용 (화제·관지 글자 크기)
   const n0 = kuan ? Calli.layoutText(body, w, h, b.prm, spec.seed, ' ').length : all.length;
   for (const q of all) q.pts = q.pts.map(pt => [pt[0] + b.x, pt[1] + b.y]);
   const S = Array.from(all);
@@ -564,6 +691,7 @@ function layoutBox(text, kuanStr) {
   return a;
 }
 const curItem = () => spec && spec.text.id ? lib().find(t => t.id === spec.text.id) : null;
+const userSplit = () => !!(spec && spec.text.on && /[\n\/]/.test(spec.text.custom.trim()));   // 직접 쓴 글에 줄바꿈·/ 가 있으면 그 자리에서 줄을 바꿈 (배치 '시구마다 한 줄'로 씀)
 const textOf = () => { const custom = spec.text.custom.trim().replace(/\n+/g, '/'); return spec.text.on ? (custom || (curItem() || {}).text || '') : ''; };
 
 // ───────────────────────── 그리기 ─────────────────────────
@@ -624,10 +752,11 @@ function paint() {
   drawEditHints();
   syncPanel();
   const it = curItem();
-  { const src = spec.text.on ? (spec.text.custom.trim() ? I18N.t('ins.src.custom') : it ? it.src : '') : '';
+  const sameAsItem = !!(it && spec.text.custom.trim() && normText(spec.text.custom) === normText(it.text));   // 칸 글이 고른 글과 글자가 같으면 출전 유지
+  { const src = spec.text.on ? (spec.text.custom.trim() && !sameAsItem ? I18N.t('ins.src.custom') : it ? it.src : '') : '';
     const a = document.getElementById('iSrc'), b = document.getElementById('insSrc');
-    if (a) a.textContent = src ? I18N.t('ins.src', { src }) : ''; if (b) b.textContent = src ? I18N.t('info.src', { src }) : ''; }
-  Inscribe.last = { text: spec.text.on ? (spec.text.custom || (it ? it.text : '')).replace(/\//g, ' ') : '', src: spec.text.custom ? '직접 입력' : it ? it.src : '',
+    if (a) a.textContent = src ? I18N.t('ins.src', { src }) : ''; if (b) { b.textContent = src ? I18N.t('info.src', { src }) : ''; b.title = b.textContent; } }
+  Inscribe.last = { text: spec.text.on ? (spec.text.custom || (it ? it.text : '')).replace(/\//g, ' ') : '', src: spec.text.custom && !sameAsItem ? '직접 입력' : it ? it.src : '',
     kuan: spec.kuan.on ? spec.kuan.str : '', hand: spec.hand, seals: spec.seal.on ? [`${spec.seal.phrase}(${spec.seal.kind === 'bai' ? '백문' : '주문'})`] : [] };
 }
 // 고화질 저장용: 화제·관지·인장 층을 S배로 다시 그림 (획을 S배로 늘려 다시 쓰고, 인장도 S배 크기로 다시 찍음)
@@ -881,7 +1010,8 @@ const CALLI_GROUPS = [
   ['rag', [['card.rag', 0, 2, 0.01], ['card.irr', 0, 1, 0.01]]],
   ['wrap', [['wrap.on', 'chk'], ['wrap.k1', 0.4, 0.9, 0.01], ['wrap.f0', 0.3, 1, 0.01]]],
 ];
-const KUAN_GROUPS = [['kuan', [['calli.kuanRatio', 0.4, 0.8, 0.01]]]];   // 관지 크기: 관지 칸에 바로 (사용자 2026-12-05)
+const TEXT_GROUPS = [['textsize', [['calli.size', 0.5, 1.6, 0.01]]]];   // 화제 크기: 글귀 칸 '배치' 아래. 화제만 바꿈(관지·인장은 따로) (사용자 2026-12-07)
+const KUAN_GROUPS =[['kuan', [['calli.kuanRatio', 0.4, 0.8, 0.01]]]];   // 관지 크기: 관지 칸에 바로 (사용자 2026-12-05)
 const SEAL_GROUPS = [
   ['vary', [['seal.vary', 0, 1, 0.01]]],
   ['carve', [['seal.weight', -0.6, 0.6, 0.01], ['seal.border', 0.02, 0.1, 0.002], ['seal.gap', 0, 0.12, 0.002]]],
@@ -997,7 +1127,8 @@ function advRows(host, groups, gkey, onChange) {
           v.textContent = x.toFixed(st < 0.01 ? 3 : st < 1 ? 2 : 0) + (O.ov[id] != null ? ' ' + I18N.t('slider.fixed') : ''); };
         inp.oninput = () => { onChange(id, +inp.value); show(); };
       }
-      { const ls = row.querySelector('label span'); ls.setAttribute('data-i18n', id); ls.textContent = I18N.t(id); } if (desc) { row.setAttribute('data-i18n-title', id + '.d'); row.title = desc; }   // data-i18n*: 언어를 바꾸면 applyDom 이 다시 씀
+      { const ls = row.querySelector('label span'); ls.setAttribute('data-i18n', id); ls.textContent = I18N.t(id);
+        if (I18N.has(id + '.tip')) { const ic = document.createElement('span'); ic.className = 'info-i'; ic.tabIndex = 0; ic.textContent = ' ⓘ'; ic.setAttribute('data-i18n-title', id + '.tip'); ic.title = I18N.t(id + '.tip'); ls.after(ic); } }   // 정보 아이콘(사용자 2026-12-07: 화제 크기) if (desc) { row.setAttribute('data-i18n-title', id + '.d'); row.title = desc; }   // data-i18n*: 언어를 바꾸면 applyDom 이 다시 씀
       det.appendChild(row); rows.push({ inp, row, show });
     }
     host.appendChild(det);
@@ -1022,7 +1153,8 @@ function buildPanel() {
       <div class="row"><label><span data-i18n="ins.len"></span> <select id="iLen"><option value="" data-i18n="ins.len.auto"></option>${LENS.map(n => `<option value="${n}" data-i18n="ins.len.${n}"></option>`).join('')}</select></label></div>
       <div class="hint" id="iLenNow"></div>
       <div class="row"><label><span data-i18n="ins.flow"></span> <select id="iFlow">${['auto', 'verse', 'flow'].map(k => `<option value="${k}" data-i18n="ins.flow.${k}"></option>`).join('')}</select></label></div>
-      <details><summary data-i18n="ins.custom"></summary><textarea id="iCustom" rows="3" data-i18n-ph="ins.custom.ph"></textarea><div class="btns"><button id="iCustomGo" data-i18n="ins.custom.go"></button><button id="iCustomClear" data-i18n="ins.custom.clear" data-i18n-title="ins.custom.clear.title"></button></div></details>
+      <div id="iSizeAdv"></div>
+      <details><summary data-i18n="ins.custom"></summary><textarea id="iCustom" rows="3" data-i18n-ph="ins.custom.ph"></textarea><div class="hint" data-i18n="ins.custom.hint"></div><div class="btns"><button id="iCustomGo" data-i18n="ins.custom.go"></button><button id="iCustomClear" data-i18n="ins.custom.clear" data-i18n-title="ins.custom.clear.title"></button></div></details>
     </div>
     <div class="sub2"><div class="chk"><input type="checkbox" id="iKuan"><label for="iKuan"><b data-i18n="ins.kuan"></b></label></div>
       <div class="row"><input id="iKuanStr" type="text"></div>
@@ -1052,7 +1184,9 @@ function buildPanel() {
   const syncC = advRows($i('iCalliAdv'), CALLI_GROUPS, 'ins.cg.', advChange);
   const syncK = advRows($i('iKuanAdv'), KUAN_GROUPS, 'ins.cg.', advChange);
   for (const det of [...$i('iKuanAdv').querySelectorAll('details')]) { for (const el of [...det.children]) if (el.tagName !== 'SUMMARY' && !(el.className === 'hint' && !el.textContent)) det.parentNode.insertBefore(el, det); det.remove(); }   // 묶음 머리 없이 슬라이더만
-  syncCalli = () => { syncC(); syncK(); };
+  const syncT = advRows($i('iSizeAdv'), TEXT_GROUPS, 'ins.cg.', advChange);
+  for (const det of [...$i('iSizeAdv').querySelectorAll('details')]) { for (const el of [...det.children]) if (el.tagName !== 'SUMMARY' && !(el.className === 'hint' && !el.textContent)) det.parentNode.insertBefore(el, det); det.remove(); }
+  syncCalli = () => { syncC(); syncK(); syncT(); };
   syncSeal = advRows($i('iSealAdv'), SEAL_GROUPS, 'ins.sg.', advChange);
   const on = (id, ev, fn) => $i(id).addEventListener(ev, fn);
   on('iCalliReset', 'click', () => advReset('calli')); on('iSealReset', 'click', () => advReset('seal'));
@@ -1067,8 +1201,7 @@ function buildPanel() {
   // 직접 쓰기 (UI 2026-11-30): 칸에 지금 글귀를 채워 둠(syncPanel). 사용자가 고치는 중(customDirty)이면 덮어쓰지 않음
   on('iCustom', 'input', () => { customDirty = normText($i('iCustom').value) !== normText(shownText()); syncCustomBtn(); });
   on('iCustomGo', 'click', () => {
-    pushUndo(); const v = $i('iCustom').value, it = curItem();
-    spec.text.custom = !spec.text.custom && it && normText(v) === normText(it.text) ? '' : v;   // 고치지 않고 그대로 '쓰기'면 고른 글 그대로 (출전 유지)
+    pushUndo(); spec.text.custom = $i('iCustom').value;   // 늘 칸에 보이는 행 구분 그대로 (출전은 고른 글과 글자가 같으면 paint 가 유지)
     spec.text.on = true; spec.box = null; customDirty = false; buildText(); });
   // 고른 글로 되돌리기: 직접 쓴 글(적용한 것·고치던 것)을 버리고 목록에서 고른 글로. 칸도 그 글로 다시 채움
   on('iCustomClear', 'click', () => { pushUndo(); spec.text.custom = ''; customDirty = false; spec.box = null; buildText(); });
@@ -1201,7 +1334,7 @@ function getState() { return spec ? JSON.parse(JSON.stringify({ spec, specKey, O
 let keepOnce = false;
 function setState(s) { if (!s) return; spec = s.spec; specKey = s.specKey; Object.assign(O, s.O); O.ov = (s.O && s.O.ov) || {}; sel = null; keepOnce = true; }   // 옛 파일에는 ov 가 없음 → 고정 없음
 
-const Inscribe = window.Inscribe = { O, compose, last: null, dbg: { growOutline, fitGrow, fitOutline, geoOf, freeN, spec: () => spec }, getState, setState, paint, relabel, rebuild: () => buildText(), renderHi, undo, redo, stacks: () => [undoStack.length, redoStack.length],
+const Inscribe = window.Inscribe = { O, compose, last: null, dbg: { growOutline, fitGrow, fitOutline, geoOf, freeN, spec: () => spec, box: () => boxDiag }, getState, setState, paint, relabel, rebuild: () => buildText(), renderHi, undo, redo, stacks: () => [undoStack.length, redoStack.length],
   sel: { get: () => sel, set: v => { sel = v; drawEditHints(); }, ITEMS, GROUPS, rects: () => rects, rect: () => selRect(), hit: (x, y) => ({ handle: hitHandle(x, y), item: hitItem(x, y) }) },
   match: { MATCH, planFeatures, matchScore, autoSpec, pickText, pickLen, fitOutline } };   // match: 그림 맞춤 손잡이·확인용
 window.onSceneReady = sc => { buildPanel(); Inscribe.pending = compose(sc); };

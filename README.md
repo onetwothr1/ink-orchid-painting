@@ -6,7 +6,7 @@ English · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [�
 
 A generator that paints ink orchids (墨蘭) in the East Asian literati tradition. Each painting starts from a random layout of rocks and orchids, and is drawn with simulated brush and ink, with no pre-made assets. It then picks a classical poem that suits the painting and writes it in as an inscription, with a signature and a seal.
 
-**[▶ Try it in your browser](https://onetwothr1.github.io/ink-orchid-painting/)**
+**[▶ Try it](https://onetwothr1.github.io/ink-orchid-painting/) · [✦ How it's made](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
 ## Examples
 
@@ -15,6 +15,10 @@ A generator that paints ink orchids (墨蘭) in the East Asian literati traditio
 ![Five album leaves](assets/readme/albums.webp)
 
 ## How it works
+
+[![A painting being made: composition, rock, then orchid leaves stroke by stroke](assets/readme/making-of.webp)](https://onetwothr1.github.io/ink-orchid-painting/making-of/)
+
+**[Curious how it works? Come see how it's made](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
 - Imitates how ink spreads, fades and runs dry, modeled differently on xuan paper and on silk, and how a brush presses, turns and lifts.
 - Plans the composition first: where the weight sits and where the empty space stays.

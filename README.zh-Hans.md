@@ -6,7 +6,7 @@
 
 画墨兰的生成器。先随机定下画面布局与石、兰的组合，不用任何现成的图片素材，全凭模拟的笔墨一笔笔画成；再选一首与画意相合的古诗题在画上，落款钤印。
 
-**[▶ 在浏览器中试用](https://onetwothr1.github.io/ink-orchid-painting/)**
+**[▶ 试用](https://onetwothr1.github.io/ink-orchid-painting/) · [✦ 制作过程（英文）](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
 ## 示例
 
@@ -15,6 +15,10 @@
 ![五开册页](assets/readme/albums.webp)
 
 ## 工作方式
+
+[![一幅画的绘制过程：构图、山石，再一笔一笔画出兰叶](assets/readme/making-of.webp)](https://onetwothr1.github.io/ink-orchid-painting/making-of/)
+
+**[想知道更多？进来看看（英文）](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
 - 墨：模拟墨的洇开、变淡与枯干，宣纸与绢本分别建模。笔：模拟笔的按、转、提。
 - 构图：先定下重心落在何处、留白在何处。

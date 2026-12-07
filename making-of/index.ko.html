@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>묵란 생성기 — 제작기</title>
+<meta name="description" content="이 그림들은 모두 프로그램이 그렸습니다. 빈 종이에서 매번 처음부터 묵란을 그리는 생성기의 제작기.">
+<meta name="theme-color" content="#e7e2d6">
+<meta property="og:title" content="묵란 생성기 — 제작기">
+<meta property="og:description" content="이 그림들은 모두 프로그램이 그렸습니다.">
+<meta property="og:image" content="assets/video/wind-poster.webp">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500&family=Noto+Serif+KR:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&display=swap&text=%E6%84%8F%E5%9C%A8%E7%AD%86%E5%85%88%E7%8E%8B%E7%BE%B2%E4%B9%8B%E7%9F%B3%E9%A6%99%E5%90%9B%E5%AD%90%E5%B4%87%E7%AF%86%E9%AB%94%E3%80%8C%E3%80%8D%E9%A3%9B%E7%99%BD%E6%9B%B8%E8%81%96">
+<link rel="preload" as="image" href="assets/video/wind-poster.webp">
+<link rel="stylesheet" href="css/style.css?v=13">
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="wordmark" href="https://github.com/onetwothr1/ink-orchid-painting">묵란 생성기</a>
+  <a class="top-link" href="https://onetwothr1.github.io/ink-orchid-painting/">생성기 열기 <span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="top">
+
+<!-- 0. 첫 화면 -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-media">
+    <video class="hero-video" src="assets/video/wind.mp4" poster="assets/video/wind-poster.webp" width="1100" height="550" muted playsinline loop autoplay preload="auto" aria-label="가로 족자의 묵란이 바람에 흔들림"></video>
+  </div>
+  <div class="wrap hero-text">
+    <h1 id="hero-title" class="reveal"><span class="nw">이 그림은 모두</span><br>프로그램이<br>그렸습니다.</h1>
+    <p class="hero-sub reveal"><span>미리 그려진 난초나 한자 획 하나 없이,</span> <span>빈 종이에서 처음부터 구도와 화풍을 정하고</span> <span>붓질과 먹의 퍼짐을 모사합니다.</span></p>
+  </div>
+  <div class="strip-wrap reveal">
+    <div class="strip" tabindex="0" aria-label="생성기가 그린 그림들" data-strip></div>
+    <p class="strip-cap caption">생성기가 그린 그림들</p>
+  </div>
+</section>
+
+<!-- 1부 -->
+<section class="part" id="process" aria-labelledby="p1-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">1부</p>
+      <h2 id="p1-title">그림이 그려지는 과정</h2>
+    </header>
+
+    <div class="player reveal" data-player data-format="wide">
+      <div class="player-bar">
+        <div class="fmt" role="group" aria-label="화폭">
+          <button type="button" class="fmt-btn" data-fmt="wide" aria-pressed="true"><img src="assets/video/process-wide-poster.webp" width="1200" height="600" alt=""><span>가로</span></button>
+          <button type="button" class="fmt-btn" data-fmt="tall" aria-pressed="false"><img src="assets/video/process-tall-poster.webp" width="600" height="1428" alt="" loading="lazy"><span>세로</span></button>
+        </div>
+      </div>
+      <div class="player-main">
+        <div class="stage">
+          <div class="screen">
+            <video class="pv" muted playsinline preload="none" aria-label="그림 한 장이 단계별로 그려짐"></video>
+          </div>
+          <div class="controls">
+            <button type="button" class="pp" aria-label="재생" data-pp>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4.2v11.6L15.6 10z"/><g class="i-pause"><rect x="5.2" y="4.5" width="3" height="11" rx=".4"/><rect x="11.8" y="4.5" width="3" height="11" rx=".4"/></g></svg>
+            </button>
+            <div class="segs" data-segs></div>
+          </div>
+        </div>
+        <ol class="steps" data-steps>
+          <li class="step" data-step="0">
+            <button type="button" class="step-btn"><span class="step-n">01</span><span class="step-t">구도 정하기</span></button>
+            <div class="step-body"><div>
+              <p>먹을 찍기 전 화면 어디에 무게를 싣고 어디를 비워 둘지부터 정합니다.</p>
+              <p class="quote">“붓을 들기 전에 뜻이 먼저 서 있어야 한다(<span class="cjk" lang="zh-Hant">意在筆先</span>).” — 왕희지(<span class="cjk" lang="zh-Hant">王羲之</span>)</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="1">
+            <button type="button" class="step-btn"><span class="step-n">02</span><span class="step-t">바위 쌓기</span></button>
+            <div class="step-body"><div>
+              <p>바위도 미리 그려 둔 그림이 아닙니다. 덩어리를 쌓아 깎아 내고, 마른 붓으로 끊어 가며 윤곽을 친 뒤, 옅은 먹으로 바림합니다.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="2">
+            <button type="button" class="step-btn"><span class="step-n">03</span><span class="step-t">한 획씩 난 치기</span></button>
+            <div class="step-body"><div>
+              <p>붓을 눌렀다가 틀고, 다시 들어 올립니다. 먹이 고였다가 차츰 옅어지고, 끝에 가면 붓이 말라 획이 갈라지는 비백(<span class="cjk" lang="zh-Hant">飛白</span>)이 납니다.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="3">
+            <button type="button" class="step-btn"><span class="step-n">04</span><span class="step-t">붓으로 쓰는 화제</span></button>
+            <div class="step-body"><div>
+              <p>그림에 맞는 글씨체를 골라 한 자씩 써 내려갑니다. 손으로 쓴 것처럼 글자 크기와 간격, 먹 양이 조금씩 다르고, 획과 획 사이가 이어지기도 합니다.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="4">
+            <button type="button" class="step-btn"><span class="step-n">05</span><span class="step-t">인장 찍기</span></button>
+            <div class="step-body"><div>
+              <p>돌에 전서체 글자를 새기고 인주를 묻혀 찍습니다. 깨지고 닳은 테두리, 고르게 묻지 않은 인주를 그대로 살립니다.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="5">
+            <button type="button" class="step-btn"><span class="step-n">06</span><span class="step-t">바람이 붑니다</span></button>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 세부 -->
+    <figure class="fig fig-wide reveal">
+      <img src="assets/img/rocks_forms_grid.webp" width="1200" height="520" loading="lazy" alt="엔진이 그린 바위 여섯 형태, 각각 보통과 짙고 무거운 변형">
+      <figcaption><span class="fig-ref">바위 쌓기</span><span class="caption">한 엔진에서 나온 바위 여섯 가지, 그리고 먹을 짙게 쓴 변형</span></figcaption>
+    </figure>
+
+    <figure class="fig reveal">
+      <div class="pair-row">
+        <div class="pr" style="--r:2"><img src="assets/img/1-3_stroke_xuan.webp" width="1400" height="700" loading="lazy" alt="화선지 위 잎 획 하나를 가까이서 본 모습"><span class="tag">화선지</span></div>
+        <div class="pr" style="--r:2"><img src="assets/img/1-3_stroke_silk.webp" width="1400" height="700" loading="lazy" alt="같은 획을 비단 위에"><span class="tag">비단</span></div>
+      </div>
+      <figcaption><span class="fig-ref">한 획씩 난 치기</span><span class="caption">화선지와 비단에서는 먹이 번지는 모양이 다릅니다.</span></figcaption>
+    </figure>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>난과 바위</h3>
+        <p>난은 바위 틈에서 돋아나고, 바위 턱 뒤로 몸을 숨기기도 합니다. 바위를 뚫고 나오는 일은 없고, 꽃은 언제나 트인 쪽을 향합니다.</p>
+      </header>
+      <div class="pair-row four">
+        <div class="pr" style="--r:.6918"><img src="assets/img/rel_1_slanted_from_crack_R7_s3.webp" width="588" height="850" loading="lazy" alt="바위 틈에서 비스듬히 솟은 난 포기"></div>
+        <div class="pr" style="--r:.6897"><img src="assets/img/rel_2_hidden_behind_R7_s5.webp" width="400" height="580" loading="lazy" alt="밑동이 바위 턱 뒤에 가려진 작은 포기"></div>
+        <div class="pr" style="--r:.6864"><img src="assets/img/rel_3_flowers_to_open_side_R7_s1.webp" width="453" height="660" loading="lazy" alt="바위 반대편 빈 쪽으로 핀 꽃"></div>
+        <div class="pr" style="--r:.5213"><img src="assets/img/rel_4_hanging_cliff_R7E_s1.webp" width="550" height="1055" loading="lazy" alt="절벽 끝에 매달려 잎이 아래로 늘어진 난"></div>
+      </div>
+    </article>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>꽃</h3>
+        <p class="caption">생성기가 그리는 꽃 모양 열여덟 가지 중 일부</p>
+      </header>
+      <img class="full" src="assets/img/flowers_shapes.webp" width="2452" height="692" loading="lazy" alt="여러 모양의 난꽃을 작게 잘라 모은 열네 칸">
+    </article>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>그림에 어울리는 화제</h3>
+        <div>
+          <p>시를 고르기 전에 그림부터 살핍니다. 바위가 있으면 돌(<span class="cjk" lang="zh-Hant">石</span>)을, 꽃이 많으면 향기(<span class="cjk" lang="zh-Hant">香</span>)를, 포기 하나가 단촐하게 서 있으면 군자(<span class="cjk" lang="zh-Hant">君子</span>)를 노래한 시가 자주 뽑힙니다.</p>
+          <p class="small">한시 800여 수 가운데서 고릅니다.</p>
+        </div>
+      </header>
+      <div class="poems">
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_1_stone_s249_plain.webp" width="588" height="1400" loading="lazy" alt="큰 바위가 있는 그림과 돌을 읊은 시"><img class="mark" src="assets/img/poem_1_stone_s249_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">石</span> 돌</figcaption>
+        </figure>
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_2_xiang_s392731_plain.webp" width="588" height="1400" loading="lazy" alt="꽃이 가득한 그림과 향기를 읊은 시"><img class="mark" src="assets/img/poem_2_xiang_s392731_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">香</span> 향기</figcaption>
+        </figure>
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_3_junzi_s753259_plain.webp" width="588" height="1400" loading="lazy" alt="포기 하나뿐인 단출한 그림과 군자를 읊은 시"><img class="mark" src="assets/img/poem_3_junzi_s753259_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">君子</span> 군자</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <figure class="fig fig-wide reveal">
+      <img src="assets/img/1-7_hands.webp" width="1197" height="442" loading="lazy" alt="같은 열 글자를 서체 일곱 가지로 쓴 모습">
+      <figcaption><span class="fig-ref">붓으로 쓰는 화제</span><span class="caption">그림의 결에 따라 어울리는 글씨도 달라집니다. 같은 시를 여러 스타일의 해서체로 써 보았습니다.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2부 -->
+<section class="part" id="styles" aria-labelledby="p2-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">2부</p>
+      <h2 id="p2-title">다양한 양식</h2>
+    </header>
+    <div class="block-head reveal">
+      <p>양식마다 잎 모양과 붓질, 바위, 글씨가 다르고, 같은 양식 안에서도 매번 다른 그림이 나옵니다.</p>
+    </div>
+    <ul class="numbers reveal" aria-label="양식 10 · 바위 배치 11 · 난 구도 12 · 화폭 3">
+      <li><b>10</b><span>양식</span></li>
+      <li><b>11</b><span>바위 배치</span></li>
+      <li><b>12</b><span>난 구도</span></li>
+      <li><b>3</b><span>화폭</span></li>
+    </ul>
+    <div class="styles" data-styles></div>
+  </div>
+</section>
+
+<!-- 3부 -->
+<section class="part" id="making" aria-labelledby="p3-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">3부</p>
+      <h2 id="p3-title">제작기 <span class="dash">-</span> AI와 협업</h2>
+    </header>
+
+    <article class="block reveal">
+      <div class="roles">
+        <div class="role role-me">
+          <p class="role-name">사람</p>
+          <p>참고할 옛 그림을 모으고, 잘된 그림을 골라내고, 나온 결과를 빠짐없이 보면서 어색한 데를 짚었습니다.</p>
+        </div>
+        <div class="role role-ai">
+          <p class="role-name">AI</p>
+          <p>옛 그림을 분석해 수치를 뽑고, 방안을 놓고 토론하고, 코드를 짜고, 제가 판정할 테스트 그림을 그렸습니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="block" aria-labelledby="cases-title">
+      <header class="block-head solo reveal"><h3 id="cases-title">사례</h3></header>
+      <div class="cases">
+        <div class="case reveal">
+          <div class="case-text">
+            <blockquote>“획을 아무렇게나 긋고 배치를 랜덤하게 섞는 건 초보적이야.”</blockquote>
+            <p class="lbl">AI가 한 일</p>
+            <p>옛 그림 241폭을 하나하나 기록했습니다. 포기가 어디에 뿌리내렸는지, 난이 화면을 얼마나 차지하는지, 가장 넓은 여백은 어디인지. 옛 그림의 잎은 화면 위쪽 15% 지점까지 뻗는데, 생성기의 잎은 38%에서 멈췄고 그림 전체가 화면 아래쪽 절반에 몰려 있었습니다. 검토를 맡은 AI 다섯이 토론을 거친 끝에, 엔진을 화면 전체의 계획부터 세우는 방식으로 다시 짰습니다. 현재는 계획안을 여러 개 만들어 보고, 그중 의도에 가장 잘 맞는 것으로 그립니다.</p>
+          </div>
+          <div class="case-media pair-row" style="max-width:440px">
+            <div class="pr" style="--r:.4199"><img src="assets/img/caseA_old_m1_s249_tall.webp" width="461" height="1098" loading="lazy" alt="초기 버전: 빈 족자 밑에 무작위로 놓인 포기 하나"><span class="tag">전</span></div>
+            <div class="pr" style="--r:.42"><img src="assets/img/caseA_new_s249_tall.webp" width="588" height="1400" loading="lazy" alt="같은 시드의 지금: 바위와 여러 포기가 계획대로 놓인 화면"><span class="tag">후</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <blockquote>“바위가 소심하고 너무 작아”</blockquote>
+            <p class="lbl">AI가 한 일</p>
+            <p>세로 족자 134폭에 그려진 바위 145개를 재 보았습니다. 옛 그림 가운데 바위가 있는 것은 73%였는데, 생성기 그림에는 거의 빠짐없이 바위가 있었고 그마저 대개 작은 돌 하나였습니다. 이번에는 AI 에이전트 일곱이 서로 다른 관점에서 바위 그림을 다시 살폈습니다. 그중 둘은 앞서 나온 결론을 보지 않고 처음부터 분석했습니다. 그렇게 석란도 43폭을 여덟 가지 원형으로 나누었는데, 옆으로 튀어나온 바위가 30%로 가장 많았고 위에서 늘어진 절벽은 7%였습니다. 이를 바탕으로, 현재 바위 엔진은 여섯 가지 형태를 두고 있으며 유형별 등장 확률을 비례해서 선택하고 있습니다.</p>
+          </div>
+          <div class="case-media pair-row">
+            <div class="pr" style="--r:1.0674"><img src="assets/img/caseB_before.webp" width="713" height="668" loading="lazy" alt="초기 바위 시험 그림: 작고 둥근 바위들"><span class="tag">전</span></div>
+            <div class="pr" style="--r:1.0504"><img src="assets/img/caseB_after_rockbold_R5_B.webp" width="1000" height="952" loading="lazy" alt="나중의 시험 그림: 크고 과감한 바위 기둥과 난"><span class="tag">후</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <blockquote>“난이 허공에 떠 있어”</blockquote>
+            <p class="lbl">AI가 한 일</p>
+            <p>뿌리 위치를 모두 바위 윤곽 위에 겹쳐 그려 본 뒤 원인을 찾았습니다. 잎이 무성한 포기가 좁은 바위 꼭대기에 놓여도 뿌리를 옆으로 넓게 흩어 놓는 것이 문제였습니다. 그래서 뿌리를 하나하나 바위나 땅 위에 앉히는 단계를 넣고, 양식 10가지마다 50장씩 그려 검사했습니다. 떠 있는 포기는 796개 중 47개(5.9%)에서 1개(0.1%)로 줄었습니다.</p>
+          </div>
+          <div class="case-media pair-row">
+            <div class="pr" style="--r:1.2605"><img src="assets/img/caseC_floating_bug_strip.webp" width="1200" height="952" loading="lazy" alt="바위 옆 허공에 난 포기가 떠 있는 그림 세 장"><span class="tag">전</span></div>
+            <div class="pr" style="--r:1.6807"><img src="assets/img/caseC_after.webp" width="600" height="357" loading="lazy" alt="고친 뒤의 시험 그림: 포기가 바위 위에 앉아 있음"><span class="tag">후</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <blockquote>“행서를 모방해본다더니 획 잇는 실이 지저분해”</blockquote>
+            <p class="lbl">AI가 한 일</p>
+            <p>AI가 해서체 데이터를 바탕으로 행서를 구현하겠다 했지만 지저분한 글자가 될 뿐이었습니다. 해서를 유지하게 하고, 획 사이를 적절하게 잇도록 일부 실(너무 긴 실, 지나온 획을 되짚는 실, 획이 많은 글자에서 작은 점으로 드나드는 실, 다른 획을 따라 나란히 달리는 실, 다른 획을 가로지르는 실)을 지우게 규칙을 추가했습니다. 이후 캘리브레이션 화면을 만들었고, 저는 글자마다 깔끔한지 지저분한지 표시해 가며 만족하는 결과가 나올 때까지 값을 맞췄습니다.</p>
+          </div>
+          <div class="case-media">
+            <img src="assets/img/caseD_thread_study_all.webp" width="1200" height="988" loading="lazy" alt="보정 창: 글자가 둘씩 짝지어 있고, 왼쪽 글자에는 획 사이 실이 빨갛게 표시됨">
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- 갤러리 -->
+<section class="part" id="gallery" aria-labelledby="g-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <h2 id="g-title">갤러리</h2>
+    </header>
+    <div class="masonry" data-masonry></div>
+  </div>
+</section>
+
+<!-- 4부 -->
+<section class="part end" id="try" aria-labelledby="p4-title">
+  <div class="wrap">
+    <div class="end-cta reveal">
+      <p class="eyebrow">4부</p>
+      <h2 id="p4-title">직접 그려 보세요</h2>
+      <a class="btn" href="https://onetwothr1.github.io/ink-orchid-painting/"><span class="btn-tri" aria-hidden="true">▶</span> 생성기 열기</a>
+    </div>
+    <div class="credits reveal">
+      <p>참고한 옛 그림은 모두 각 소장처의 소장품입니다(아래 목록). 획 데이터는 Make Me a Hanzi, 인장 글꼴은 대만 중앙연구원의 <span class="cjk" lang="zh-Hant">「崇羲篆體」</span>, 시는 위키문헌과 한국고전종합DB 등에서 가져왔습니다.</p>
+      <ol class="refs" data-refs></ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <span>묵란 생성기</span>
+  <a href="https://github.com/onetwothr1/ink-orchid-painting">GitHub</a>
+  <a href="https://onetwothr1.github.io/ink-orchid-painting/">생성기 열기</a>
+  <a class="lang-en" href="index.html" lang="en" hreflang="en">English</a>
+</footer>
+
+<div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label="그림 보기">
+  <button type="button" class="lb-close" data-lb-close aria-label="닫기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>
+  </button>
+  <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="이전 그림">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg>
+  </button>
+  <figure class="lb-fig">
+    <img class="lb-img" alt="">
+    <figcaption class="lb-cap"><span data-lb-count></span></figcaption>
+  </figure>
+  <button type="button" class="lb-nav lb-next" data-lb-next aria-label="다음 그림">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg>
+  </button>
+</div>
+
+<script src="assets/data.js?v=10"></script>
+<script src="js/main.js?v=10"></script>
+</body>
+</html>

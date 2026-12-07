@@ -73,7 +73,7 @@
   .split > :last-child { border-radius:0 6px 6px 0; border-left:0; padding:6px 6px; }
   .chk { display:flex; align-items:center; gap:6px; margin:6px 0; }
   hr { border:0; border-top:1px solid var(--line); margin:12px 0; }
-  #info { color:var(--mut); font-size:11px; white-space:pre-line; }
+  #info { color:var(--mut); font-size:11px; white-space:pre-line; line-height:14px; height:14px; overflow:hidden; } #insSrc { line-height:14px; height:28px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }  /* 정보줄·출전 줄 높이 고정 (출전 길이가 바뀌어도 '새 그림' 버튼이 움직이지 않게) */
   details { border-top:1px solid var(--line); padding:6px 0 2px; margin-top:6px; }
   details > summary { cursor:pointer; color:var(--fg); font-weight:600; padding:2px 0; }
   details details > summary { font-weight:400; color:var(--mut); font-size:12px; }
@@ -522,7 +522,8 @@ $('fLoad').onchange = () => {
 window.onLangChange = () => { if (ddOpen) ddOpen.close(false); hideTip(); fillAll(); syncFormat(); syncDetail(); showSeed(); showInfo(); if (Inscribe.relabel) Inscribe.relabel(); };
 window.setP = (o) => { Object.assign(P, o); syncRock(); syncFormat(); for (const k in inputs) { inputs[k].inp.value = P[k]; inputs[k].show(); } regen(); };
 window.addEventListener('resize', resize);
-if (Exporter.initialState) Exporter.applyState(migrateState(Exporter.initialState), true);   // 저장한 HTML에서 넘어온 상태
+if (Exporter.initialState) Exporter.applyState(migrateState(Exporter.initialState), true);
+else P.seed = (Math.random() * 1e6) | 0;   // 첫 그림도 접속할 때마다 새로 (사용자 2026-12-07. 엔진 기본값 7은 회귀용으로 그대로)   // 저장한 HTML에서 넘어온 상태
 resize();
 requestAnimationFrame(frame);
 </script>

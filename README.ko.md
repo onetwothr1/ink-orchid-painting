@@ -6,7 +6,7 @@
 
 묵란도(墨蘭圖) 생성기입니다. 랜덤하게 화면의 배치, 바위와 난의 구성을 정한 뒤 붓과 먹을 흉내 내어 그리고, 그림에 어울리는 한시를 화제로 써 낙관을 찍습니다.
 
-**[▶ 브라우저에서 해 보기](https://onetwothr1.github.io/ink-orchid-painting/)**
+**[▶ 해 보기](https://onetwothr1.github.io/ink-orchid-painting/) · [✦ 제작기](https://onetwothr1.github.io/ink-orchid-painting/making-of/index.ko.html)**
 
 ## 예시
 
@@ -15,6 +15,10 @@
 ![다섯 면의 화첩](assets/readme/albums.webp)
 
 ## 작동 방식
+
+[![그림이 그려지는 과정: 구도, 바위, 그리고 한 획씩 그어지는 난 잎](assets/readme/making-of.webp)](https://onetwothr1.github.io/ink-orchid-painting/making-of/index.ko.html)
+
+**[더 자세한 작동 방식 및 제작기 보러 가기](https://onetwothr1.github.io/ink-orchid-painting/making-of/index.ko.html)**
 
 - 번지고 옅어지고 마르는 먹의 성질을 흉내냈으며 화선지와 비단에서 서로 다르게 모델링되었습니다.
 - 붓의 눌리고 꺾이고 떠오르는 움직임을 따릅니다. 

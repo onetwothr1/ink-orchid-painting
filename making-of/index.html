@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ink Orchid Painting Generator — Making of</title>
+<meta name="description" content="Every stroke here was drawn by a program. How a generator paints ink orchids from a blank page, every time.">
+<meta name="theme-color" content="#e7e2d6">
+<meta property="og:title" content="Ink Orchid Painting Generator — Making of">
+<meta property="og:description" content="Every stroke here was drawn by a program.">
+<meta property="og:image" content="assets/video/wind-poster.webp">
+<link rel="alternate" hreflang="ko" href="index.ko.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&display=swap&text=%E6%84%8F%E5%9C%A8%E7%AD%86%E5%85%88%E7%8E%8B%E7%BE%B2%E4%B9%8B%E7%9F%B3%E9%A6%99%E5%90%9B%E5%AD%90%E5%B4%87%E7%AF%86%E9%AB%94%E3%80%8C%E3%80%8D">
+<link rel="preload" as="image" href="assets/video/wind-poster.webp">
+<link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+
+<header class="top wrap">
+  <a class="wordmark" href="https://github.com/onetwothr1/ink-orchid-painting">Ink Orchid Painting Generator</a>
+  <a class="top-link" href="https://onetwothr1.github.io/ink-orchid-painting/">Open the generator <span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="top">
+
+<!-- 0. Opening -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-media">
+    <video class="hero-video" src="assets/video/wind.mp4" poster="assets/video/wind-poster.webp" width="1100" height="550" muted playsinline loop autoplay preload="auto" aria-label="An ink orchid on a horizontal scroll, swaying in the wind"></video>
+  </div>
+  <div class="wrap hero-text">
+    <h1 id="hero-title" class="reveal">Every stroke here was drawn by a program.</h1>
+    <p class="hero-sub reveal"><span>No brushes were scanned.</span> <span>No leaves were pre&#8209;drawn.</span> <span>Each painting is made from nothing, every&nbsp;time.</span></p>
+  </div>
+  <div class="strip-wrap reveal">
+    <div class="strip" tabindex="0" aria-label="A few paintings it made" data-strip></div>
+    <p class="strip-cap caption">A few paintings it made.</p>
+  </div>
+</section>
+
+<!-- Part 1 -->
+<section class="part" id="process" aria-labelledby="p1-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">Part 1</p>
+      <h2 id="p1-title">How one painting comes together</h2>
+      <p class="caption intro">Let’s watch one painting being made, step by step.</p>
+    </header>
+
+    <div class="player reveal" data-player data-format="wide">
+      <div class="player-bar">
+        <div class="fmt" role="group" aria-label="Painting format">
+          <button type="button" class="fmt-btn" data-fmt="wide" aria-pressed="true"><img src="assets/video/process-wide-poster.webp" width="1200" height="600" alt=""><span>Wide</span></button>
+          <button type="button" class="fmt-btn" data-fmt="tall" aria-pressed="false"><img src="assets/video/process-tall-poster.webp" width="600" height="1428" alt="" loading="lazy"><span>Tall</span></button>
+        </div>
+      </div>
+      <div class="player-main">
+        <div class="stage">
+          <div class="screen">
+            <video class="pv" muted playsinline preload="none" aria-label="One painting being drawn, step by step"></video>
+          </div>
+          <div class="controls">
+            <button type="button" class="pp" aria-label="Play" data-pp>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 4.2v11.6L15.6 10z"/><g class="i-pause"><rect x="5.2" y="4.5" width="3" height="11" rx=".4"/><rect x="11.8" y="4.5" width="3" height="11" rx=".4"/></g></svg>
+            </button>
+            <div class="segs" data-segs></div>
+          </div>
+        </div>
+        <ol class="steps" data-steps>
+          <li class="step" data-step="0">
+            <button type="button" class="step-btn"><span class="step-n">01</span><span class="step-t">Composition comes first</span></button>
+            <div class="step-body"><div>
+              <p>Before any ink touches the page, it decides where the weight sits and where the emptiness stays.</p>
+              <p class="quote">“Let the idea come before the brush” (<span class="cjk" lang="zh-Hant">意在筆先</span>) — Wang Xizhi (<span class="cjk" lang="zh-Hant">王羲之</span>), the calligraphy sage of 4th-century China.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="1">
+            <button type="button" class="step-btn"><span class="step-n">02</span><span class="step-t">Rocks, built and carved</span></button>
+            <div class="step-body"><div>
+              <p>Rocks aren’t images either. They are assembled from masses, cut into shape, outlined in broken dry strokes, then washed in pale ink.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="2">
+            <button type="button" class="step-btn"><span class="step-n">03</span><span class="step-t">Orchids, one stroke at a time</span></button>
+            <div class="step-body"><div>
+              <p>The brush presses, turns and lifts. Ink pools, thins, and runs dry until the stroke frays into “flying white.”</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="3">
+            <button type="button" class="step-btn"><span class="step-n">04</span><span class="step-t">Written with a brush</span></button>
+            <div class="step-body"><div>
+              <p>It picks a calligraphy style to suit the painting, then writes one character at a time — size, spacing and ink shifting slightly as a hand’s would, with faint threads trailing between some strokes.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="4">
+            <button type="button" class="step-btn"><span class="step-n">05</span><span class="step-t">A carved seal, stamped</span></button>
+            <div class="step-body"><div>
+              <p>The characters are carved into stone, inked, and pressed — with chipped, worn edges and uneven seal paste.</p>
+            </div></div>
+          </li>
+          <li class="step" data-step="5">
+            <button type="button" class="step-btn"><span class="step-n">06</span><span class="step-t">Done. Now let it breathe.</span></button>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- details, in copy order -->
+    <figure class="fig fig-wide reveal">
+      <img src="assets/img/rocks_forms_grid.webp" width="1200" height="520" loading="lazy" alt="Six rock forms drawn by the engine, each in a normal and a darker, heavier version">
+      <figcaption><span class="fig-ref">Rocks, built and carved</span><span class="caption">Six rock forms from the same engine — and a darker, heavier variant.</span></figcaption>
+    </figure>
+
+    <figure class="fig reveal">
+      <div class="pair-row">
+        <div class="pr" style="--r:2"><img src="assets/img/1-3_stroke_xuan.webp" width="1400" height="700" loading="lazy" alt="A close-up of one leaf stroke on xuan paper"><span class="tag">Xuan paper</span></div>
+        <div class="pr" style="--r:2"><img src="assets/img/1-3_stroke_silk.webp" width="1400" height="700" loading="lazy" alt="The same stroke on silk"><span class="tag">Silk</span></div>
+      </div>
+      <figcaption><span class="fig-ref">Orchids, one stroke at a time</span><span class="caption">The same stroke on xuan paper and on silk — ink soaks in differently.</span></figcaption>
+    </figure>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>Orchids and rocks</h3>
+        <p>They grow from cracks, hide behind ledges, never pierce the stone, and always bloom toward the open space.</p>
+      </header>
+      <div class="pair-row four">
+        <div class="pr" style="--r:.6918"><img src="assets/img/rel_1_slanted_from_crack_R7_s3.webp" width="588" height="850" loading="lazy" alt="An orchid clump rising at a slant from a crack in the rock"></div>
+        <div class="pr" style="--r:.6897"><img src="assets/img/rel_2_hidden_behind_R7_s5.webp" width="400" height="580" loading="lazy" alt="A small clump whose base is hidden behind a ledge"></div>
+        <div class="pr" style="--r:.6864"><img src="assets/img/rel_3_flowers_to_open_side_R7_s1.webp" width="453" height="660" loading="lazy" alt="Flowers opening toward the empty side, away from the rock"></div>
+        <div class="pr" style="--r:.5213"><img src="assets/img/rel_4_hanging_cliff_R7E_s1.webp" width="550" height="1055" loading="lazy" alt="An orchid hanging from the tip of a cliff, its leaves falling downward"></div>
+      </div>
+    </article>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>Flowers</h3>
+        <p class="caption">A few of the eighteen blossom shapes it can draw.</p>
+      </header>
+      <img class="full" src="assets/img/flowers_shapes.webp" width="2452" height="692" loading="lazy" alt="Fourteen small crops of orchid blossoms in different shapes">
+    </article>
+
+    <article class="block reveal">
+      <header class="block-head">
+        <h3>A poem that fits the painting</h3>
+        <div>
+          <p>It reads its own painting before choosing a poem: a rock calls for verses about stone (<span class="cjk" lang="zh-Hant">石</span>), many flowers for fragrance (<span class="cjk" lang="zh-Hant">香</span>), a lone, spare clump for the person of noble character (<span class="cjk" lang="zh-Hant">君子</span>).</p>
+          <p class="small">Chosen from about 800 classical poems.</p>
+        </div>
+      </header>
+      <div class="poems">
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_1_stone_s249_plain.webp" width="588" height="1400" loading="lazy" alt="A painting with a large rock and a poem about stone"><img class="mark" src="assets/img/poem_1_stone_s249_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">石</span> stone</figcaption>
+        </figure>
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_2_xiang_s392731_plain.webp" width="588" height="1400" loading="lazy" alt="A painting full of flowers and a poem about fragrance"><img class="mark" src="assets/img/poem_2_xiang_s392731_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">香</span> fragrance</figcaption>
+        </figure>
+        <figure class="poem" data-poem>
+          <div class="poem-img"><img src="assets/img/poem_3_junzi_s753259_plain.webp" width="588" height="1400" loading="lazy" alt="A spare painting of a lone clump and a poem about the person of noble character"><img class="mark" src="assets/img/poem_3_junzi_s753259_mark.webp" width="588" height="1400" loading="lazy" alt=""></div>
+          <figcaption><span class="cjk" lang="zh-Hant">君子</span> noble character</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <figure class="fig fig-wide reveal">
+      <img src="assets/img/1-7_hands.webp" width="1197" height="442" loading="lazy" alt="The same ten characters written in seven calligraphy styles">
+      <figcaption><span class="fig-ref">Written with a brush</span><span class="caption">Each style of painting calls for its own hand — here, one poem in several.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Part 2 -->
+<section class="part" id="styles" aria-labelledby="p2-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">Part 2</p>
+      <h2 id="p2-title">Not one painting, but many</h2>
+    </header>
+    <div class="block-head reveal">
+      <h3>Ten styles, distilled from about 300 old paintings.</h3>
+      <p>Each style sets its own leaves, brushwork, rocks and calligraphy. Within a style, every painting is new.</p>
+    </div>
+    <ul class="numbers reveal" aria-label="10 styles · 11 rock layouts · 12 orchid layouts · 3 formats">
+      <li><b>10</b><span>styles</span></li>
+      <li><b>11</b><span>rock layouts</span></li>
+      <li><b>12</b><span>orchid layouts</span></li>
+      <li><b>3</b><span>formats</span></li>
+    </ul>
+    <div class="styles" data-styles></div>
+  </div>
+</section>
+
+<!-- Part 3 -->
+<section class="part" id="making" aria-labelledby="p3-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <p class="eyebrow">Part 3</p>
+      <h2 id="p3-title">How it was made — a person and AI, working together</h2>
+      <p class="caption intro">I gave the direction and the judgment. AI did the analysis and the code.</p>
+    </header>
+
+    <article class="block reveal">
+      <header class="block-head solo"><h3>Who did what</h3></header>
+      <div class="roles">
+        <div class="role role-me">
+          <p class="role-name">Me</p>
+          <p>collected reference paintings, picked the good ones, looked at every result and said what felt wrong.</p>
+        </div>
+        <div class="role role-ai">
+          <p class="role-name">AI</p>
+          <p>studied the references, ran the numbers, debated plans, wrote the code, and drew test sheets for me to judge.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="block" aria-labelledby="cases-title">
+      <header class="block-head solo reveal"><h3 id="cases-title">From a remark to a fix</h3></header>
+      <div class="cases">
+        <div class="case reveal">
+          <div class="case-text">
+            <p class="lbl">What I said</p>
+            <blockquote>“Random strokes, randomly arranged — that’s amateur.”</blockquote>
+            <p class="lbl">What AI did</p>
+            <p>AI annotated 241 reference paintings, recording where each clump is rooted, how much of the page the orchids cover, and where the largest empty space lies. Against the generator’s output, the gap was clear: real leaves reached up to 15% from the top, ours stopped at 38%, and our paintings lived in the bottom half. Five reviewers then argued it out, and the engine was rebuilt to plan the whole page first. It now draws several candidate plans and keeps the one that best fits its intent.</p>
+          </div>
+          <div class="case-media pair-row" style="max-width:440px">
+            <div class="pr" style="--r:.4199"><img src="assets/img/caseA_old_m1_s249_tall.webp" width="461" height="1098" loading="lazy" alt="An early version: a random clump at the bottom of an empty scroll"><span class="tag">Before</span></div>
+            <div class="pr" style="--r:.42"><img src="assets/img/caseA_new_s249_tall.webp" width="588" height="1400" loading="lazy" alt="The same seed now: a planned page with a rock and several clumps"><span class="tag">After</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <p class="lbl">What I said</p>
+            <blockquote>“The rocks are timid. Too small.”</blockquote>
+            <p class="lbl">What AI did</p>
+            <p>AI measured 145 rocks in 134 hanging scrolls. Rocks appeared in 73% of real paintings, but in ours almost always, and almost always as one small stone. Seven agents re-examined rock paintings from different angles, two of them without seeing earlier conclusions. They sorted 43 orchid-and-rock paintings into eight archetypes, from side ledges (30%) to hanging cliffs (7%). The rock engine was rewritten around six forms.</p>
+          </div>
+          <div class="case-media pair-row">
+            <div class="pr" style="--r:1.0674"><img src="assets/img/caseB_before.webp" width="713" height="668" loading="lazy" alt="An early rock test sheet: small dome-shaped rocks"><span class="tag">Before</span></div>
+            <div class="pr" style="--r:1.0504"><img src="assets/img/caseB_after_rockbold_R5_B.webp" width="1000" height="952" loading="lazy" alt="A later test sheet: tall, bold rock pillars with orchids"><span class="tag">After</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <p class="lbl">What I said</p>
+            <blockquote>“The orchids are floating in midair.”</blockquote>
+            <p class="lbl">What AI did</p>
+            <p>AI’s first guess was wrong, and it checked the guess by drawing every root over the rock outlines. The real cause: dense clumps scattered their roots sideways, even when perched on a narrow rock top. It added a step that seats every root on solid ground, plus a test across 10 styles × 50 seeds. Floating clumps went from 47 of 796 (5.9%) to 1 (0.1%).</p>
+          </div>
+          <div class="case-media pair-row">
+            <div class="pr" style="--r:1.2605"><img src="assets/img/caseC_floating_bug_strip.webp" width="1200" height="952" loading="lazy" alt="Three paintings where orchid clumps float in the air beside the rocks"><span class="tag">Before</span></div>
+            <div class="pr" style="--r:1.6807"><img src="assets/img/caseC_after.webp" width="600" height="357" loading="lazy" alt="A test sheet after the fix: clumps sit on the rocks"><span class="tag">After</span></div>
+          </div>
+        </div>
+        <div class="case reveal">
+          <div class="case-text">
+            <p class="lbl">What I said</p>
+            <blockquote>“The threads between strokes look messy.”</blockquote>
+            <p class="lbl">What AI did</p>
+            <p>AI wrote five rules. A thread is cut if it is too long, doubles back on a stroke, comes off a tiny dot in a complex character, runs alongside another stroke, or cuts through one. AI then built a tuning panel where I marked characters clean or messy and moved the sliders until every mark agreed.</p>
+          </div>
+          <div class="case-media">
+            <img src="assets/img/caseD_thread_study_all.webp" width="1200" height="988" loading="lazy" alt="The tuning panel: characters shown in pairs, with the threads between strokes marked in red on the left of each pair">
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- Gallery -->
+<section class="part" id="gallery" aria-labelledby="g-title">
+  <div class="wrap">
+    <header class="part-head reveal">
+      <h2 id="g-title">Gallery</h2>
+    </header>
+    <div class="masonry" data-masonry></div>
+  </div>
+</section>
+
+<!-- Part 4 -->
+<section class="part end" id="try" aria-labelledby="p4-title">
+  <div class="wrap">
+    <div class="end-cta reveal">
+      <p class="eyebrow">Part 4</p>
+      <h2 id="p4-title">Paint one yourself.</h2>
+      <a class="btn" href="https://onetwothr1.github.io/ink-orchid-painting/"><span class="btn-tri" aria-hidden="true">▶</span> Open the generator</a>
+    </div>
+    <div class="credits reveal">
+      <p>Reference paintings courtesy of their collections (listed below). Stroke data: Make Me a Hanzi. Seal font: <span class="cjk" lang="zh-Hant">「崇羲篆體」</span>, Academia Sinica. Poems: Wikisource, Korean Classics Database and others.</p>
+      <ol class="refs" data-refs></ol>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <span>Ink Orchid Painting Generator</span>
+  <a href="https://github.com/onetwothr1/ink-orchid-painting">GitHub</a>
+  <a href="https://onetwothr1.github.io/ink-orchid-painting/">Open the generator</a>
+  <a class="lang-ko" href="index.ko.html" lang="ko" hreflang="ko">한국어</a>
+</footer>
+
+<div class="lb" data-lb hidden role="dialog" aria-modal="true" aria-label="Painting viewer">
+  <button type="button" class="lb-close" data-lb-close aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19"/></svg>
+  </button>
+  <button type="button" class="lb-nav lb-prev" data-lb-prev aria-label="Previous painting">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg>
+  </button>
+  <figure class="lb-fig">
+    <img class="lb-img" alt="">
+    <figcaption class="lb-cap"><span data-lb-count></span></figcaption>
+  </figure>
+  <button type="button" class="lb-nav lb-next" data-lb-next aria-label="Next painting">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20"/></svg>
+  </button>
+</div>
+
+<script src="assets/data.js?v=10"></script>
+<script src="js/main.js?v=10"></script>
+</body>
+</html>
