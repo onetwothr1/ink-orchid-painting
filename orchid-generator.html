@@ -82,6 +82,13 @@
   .sub2 > .chk:first-child, .sub2 > .row:first-child { border-bottom:1px solid var(--line); padding-bottom:6px; margin:0 0 8px; font-size:13.5px; }
   input[type=text], textarea { width:100%; box-sizing:border-box; background:#2f2b26; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
   @media (max-width:760px) { #wrap { flex-direction:column; } #panel { width:auto; border-left:0; border-top:1px solid var(--line); } }
+  /* 배경화면 모드 (?wallpaper, engine/wallpaper.js): 패널 없이 표구한 그림만 벽에. 아래는 작업 표시줄만큼 더 비움. 편집(#ov)은 막음 */
+  html.wallpaper, html.wallpaper body { overflow:hidden; background:radial-gradient(ellipse 85% 75% at 50% 42%, #2c2823 0%, #1c1a16 55%, #110f0d 100%) fixed; }
+  html.wallpaper #panel { display:none; }
+  html.wallpaper #stage { position:fixed; inset:9vh 12vw 13vh; padding:0; pointer-events:none; }
+  html.wallpaper #ov { pointer-events:none !important; }
+  html.wallpaper #frame { box-shadow:0 0 0 2px #6f6553, 0 0 0 28px #4a4f47, 0 0 0 29px #2f322d, 0 26px 70px 36px rgba(0,0,0,.55); transition:opacity 2.5s ease; }
+  html.wallpaper #frame.wp-hide { opacity:0; }
 </style>
 </head>
 <body>
@@ -139,6 +146,7 @@
 <script src="engine/orchid.js"></script>
 <script src="engine/inscribe.js"></script>
 <script src="engine/export.js"></script>
+<script src="engine/wallpaper.js"></script>
 <script>
 'use strict';
 // ───────────────────────── UI ─────────────────────────

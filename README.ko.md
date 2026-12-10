@@ -34,6 +34,14 @@
 - 화면의 난, 바위, 화제, 인장을 눌러 옮기거나 크기를 바꾸거나 뒤집거나 지울 수 있습니다. 텍스트도 직접 수정할 수 있습니다.
 - PNG(최대 4200 px), 동영상(Webm)로 저장하거나, 나중에 다시 열 수 있게 HTML로 저장합니다.
 
+### 배경화면으로 쓰기
+
+주소 뒤에 `?wallpaper`를 붙이면 표구한 그림만 어두운 벽에 걸어 보여 줍니다. 난이 바람에 흔들리고, 몇 분마다 새 그림으로 천천히 바뀌며, 그림 위의 편집은 꺼집니다. [Lively Wallpaper](https://www.rocksdanister.com/lively/)(Windows) 같은 앱에 웹 배경화면으로 넣거나 브라우저 전체 화면으로 띄우면 됩니다.
+
+`https://onetwothr1.github.io/ink-orchid-painting/?wallpaper`
+
+옵션(예: `?wallpaper&interval=5&format=tall`): `interval` 새 그림 간격(분, 기본 10, 0이면 바꾸지 않음), `wind` 바람 세기(기본 0.45, 0이면 멈춤), `fps` 바람 애니메이션 프레임 상한(기본 30), `format` 화폭 `auto` · `tall` · `album` · `wide`, `ins` 화제 `auto` · `always` · `kuan`(관지·인장만) · `none`.
+
 ## 라이선스
 
 - 소스 코드: [PolyForm Noncommercial 1.0.0](LICENSE).

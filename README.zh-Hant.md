@@ -34,6 +34,14 @@
 - 點選畫面上的蘭、石、題字或印章，可移動、縮放、翻轉或刪除。文字也可以直接修改。
 - 可儲存為 PNG（最大 4200 px）、影片（WebM），也可儲存為 HTML，日後重新開啟繼續修改。
 
+### 當作桌面桌布
+
+在網址後加上 `?wallpaper`，便只顯示裝裱好的畫掛在暗色牆上：蘭葉隨風搖曳，每隔幾分鐘緩緩換成一幅新畫，畫面上的編輯功能關閉。可在 [Lively Wallpaper](https://www.rocksdanister.com/lively/)（Windows）等軟體中設為網頁桌布，或在瀏覽器中全螢幕顯示。
+
+`https://onetwothr1.github.io/ink-orchid-painting/?wallpaper`
+
+選項（如 `?wallpaper&interval=5&format=tall`）：`interval` 換畫間隔（分鐘，預設 10，0 為不換），`wind` 風力（預設 0.45，0 為靜止），`fps` 風動畫影格率上限（預設 30），`format` 畫幅 `auto` · `tall` · `album` · `wide`，`ins` 題字 `auto` · `always` · `kuan`（僅款識與印章）· `none`。
+
 ## 授權
 
 - 原始碼：[PolyForm Noncommercial 1.0.0](LICENSE)。

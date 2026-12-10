@@ -34,6 +34,14 @@ A generator that paints ink orchids (墨蘭) in the East Asian literati traditio
 - Click any orchid, rock, inscription or seal on the canvas to move, resize, flip or delete it. The text can be edited directly too.
 - Save as PNG (up to 4200 px), as a WebM video, or as HTML to reopen and keep editing later.
 
+### As a desktop wallpaper
+
+Add `?wallpaper` to the address to show just the mounted painting on a dark wall, swaying in the wind and slowly fading into a new painting every few minutes. Editing on the canvas is turned off. Use it as a web wallpaper in an app such as [Lively Wallpaper](https://www.rocksdanister.com/lively/) (Windows), or full screen in a browser.
+
+`https://onetwothr1.github.io/ink-orchid-painting/?wallpaper`
+
+Options (e.g. `?wallpaper&interval=5&format=tall`): `interval` minutes between paintings (default 10, 0 keeps one), `wind` strength (default 0.45, 0 is still), `fps` cap for the wind animation (default 30), `format` `auto` · `tall` · `album` · `wide`, `ins` inscription `auto` · `always` · `kuan` (signature and seal only) · `none`.
+
 ## License
 
 - Source code: [PolyForm Noncommercial 1.0.0](LICENSE).
