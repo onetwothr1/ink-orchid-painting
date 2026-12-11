@@ -325,3 +325,24 @@ html:lang(ko) .dash { font-family: "Noto Serif KR", serif; }   /* Cormorant's hy
 html:lang(ko) .block-head p, html:lang(ko) .fig figcaption .caption { max-width: none; }
 html:lang(ko) .fig figcaption { grid-template-columns: auto minmax(0, 1fr); }
 html:lang(ko) #styles .block-head { display: block; }
+
+/* 관지 (낱말 표와 예시) */
+.kuan-ex { list-style: none; padding: 0; margin: 0 0 2.4rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 32px); max-width: 1000px; }
+.kuan-ex li { border-top: 1px solid var(--rule); padding-top: .9rem; }
+.kuan-ex .cjk { display: block; font-size: 1.5rem; color: var(--ink); letter-spacing: .04em; }
+.kx-g { display: block; margin-top: .35rem; font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 1.02rem; line-height: 1.35; }
+.kuan-wrap { max-width: 1000px; }
+.kuan-table { width: 100%; border-collapse: collapse; }
+.kuan-table caption { text-align: left; margin-bottom: .6rem; }
+.kuan-table th, .kuan-table td { border-top: 1px solid var(--rule); padding: .8rem 0; vertical-align: top; text-align: left; }
+.kuan-table th { width: 10.5em; padding-right: 1.2rem; font: 500 .95rem/1.4 var(--sans); color: var(--ink); }
+.kt-note { display: block; margin-top: .3rem; font-weight: 400; font-size: .8rem; line-height: 1.45; color: var(--ink-3); }
+.kuan-table td { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; }
+.kw { display: inline-flex; flex-direction: column; min-width: 2.6em; }
+.kw .cjk { font-size: 1.12rem; color: var(--ink); }
+.kw-g { font-size: .76rem; color: var(--ink-3); line-height: 1.3; }
+@media (max-width: 680px) {
+  .kuan-ex { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kuan-table th, .kuan-table td { display: block; width: auto; }
+  .kuan-table td { display: flex; border-top: 0; padding-top: 0; }
+}

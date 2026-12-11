@@ -221,11 +221,14 @@
     // 무거운 모드(사용자 결정 U3): 잎이 많거나 젖은 먹이면 긴 잎만 흔들고 나머지(덤불·바위·꽃)는 정지 층으로 구움
     heavyOf(sc) {
       const b = sc && sc.plan && sc.plan.brush; if (!b) return null;
-      if (sc._heavy !== undefined) return sc._heavy;
+      // window.MOTION (걸어 두기의 움직임 단계, engine/hang.js): heavyN·wet(넘으면 무거운 모드)·movers(흔들 잎 수)를 덮음. 없으면 기본값
+      const M = window.MOTION || {}, mk = [M.heavyN, M.wet, M.movers].join('|');
+      if (sc._heavy !== undefined && sc._heavyKey === mk) return sc._heavy;
+      sc._heavyKey = mk;
       const leaves = sc.leaves.filter(lf => !FLOWER[lf.role] && !lf.static);
-      if (!(leaves.length > (b.heavyN ?? 40) || b.wet > 0.5)) return (sc._heavy = null);
+      if (!(leaves.length > (M.heavyN ?? b.heavyN ?? 40) || b.wet > (M.wet ?? 0.5))) return (sc._heavy = null);
       const Lmax = Math.max(...leaves.map(lf => lf.L));
-      const movers = leaves.filter(lf => lf.L >= 0.55 * Lmax).sort((a, c) => c.L - a.L).slice(0, 14);
+      const movers = leaves.filter(lf => lf.L >= 0.55 * Lmax).sort((a, c) => c.L - a.L).slice(0, M.movers ?? 14);
       const ms = new Set(movers);
       for (const lf of sc.leaves) if (!ms.has(lf)) { lf.phi = 0; lf.phv = 0; lf.flut = 0; }
       return (sc._heavy = { movers, frozen: sc.leaves.filter(lf => !ms.has(lf)) });

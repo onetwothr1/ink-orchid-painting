@@ -82,6 +82,16 @@
   .sub2 > .chk:first-child, .sub2 > .row:first-child { border-bottom:1px solid var(--line); padding-bottom:6px; margin:0 0 8px; font-size:13.5px; }
   input[type=text], textarea { width:100%; box-sizing:border-box; background:#2f2b26; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
   @media (max-width:760px) { #wrap { flex-direction:column; } #panel { width:auto; border-left:0; border-top:1px solid var(--line); } }
+  /* 저장 메뉴 (PNG x1·x2·x3 / WebM / HTML) 와 '열기' 옆 ⓘ */
+  #saveMenu { padding:4px 0; min-width:150px; }
+  #saveMenu .sm-row { display:flex; align-items:center; gap:4px; padding:3px 8px; }
+  #saveMenu .sm-row + .sm-row { border-top:1px solid var(--line); }
+  #saveMenu .sm-lbl { flex:1; padding:3px 2px; }
+  #saveMenu button { background:transparent; border:1px solid transparent; padding:3px 8px; border-radius:5px; }
+  #saveMenu .sm-chip { border-color:var(--line); font-variant-numeric:tabular-nums; }
+  #saveMenu .sm-item { flex:1; text-align:left; padding:3px 2px; }
+  #saveMenu button:hover, #saveMenu button:focus-visible { background:#3a352e; border-color:#5a5248; outline:none; }
+  #openInfo { margin-left:-2px; align-self:center; font-size:13px; padding:2px; }
 </style>
 </head>
 <body>
@@ -89,6 +99,7 @@
   <div id="stage"><div id="frame"><canvas id="cv"></canvas><canvas id="ins"></canvas><canvas id="ov"></canvas></div></div>
   <div id="panel">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 data-i18n="app.title">묵란 생성기</h1>
+      <a id="ghLink" href="https://github.com/onetwothr1/ink-orchid-painting" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub" style="margin-left:auto;display:inline-flex;color:inherit;opacity:.55;flex:none" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=.55"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <select id="langSel" style="width:auto;flex:none"><option value="ko">한국어</option><option value="en">English</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select></div>
     <p class="sub"><span data-i18n="app.help"></span> <span class="info-i" tabindex="0" data-i18n-title="app.help.more">ⓘ</span></p>
     <div id="info"></div>
@@ -97,16 +108,24 @@
       <button id="bSeed" class="p" data-i18n="btn.new"></button>
       <input id="seedIn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" data-i18n-title="seed.title">
       <button id="bPrev" data-i18n="btn.prev" data-i18n-title="btn.prev.title" disabled></button>
-      <span class="split"><button id="bPng" data-i18n="btn.png"></button><select id="pngScale" data-i18n-title="hi.title"><option value="1" data-i18n="hi.x1"></option><option value="2" data-i18n="hi.x2"></option><option value="3" data-i18n="hi.x3"></option></select></span>
-      <button id="bHtml" data-i18n="btn.html"></button>
-      <button id="bWebm" data-i18n="btn.webm"></button>
-      <button id="bLoad" data-i18n="btn.load"></button>
+      <span class="brk" style="flex-basis:100%;height:0"></span>
+      <button id="bSave" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="saveMenu"><span data-i18n="btn.save"></span> <span aria-hidden="true" style="color:var(--mut);font-size:10px">▾</span></button>
+      <button id="bLoad" type="button" data-i18n="btn.load"></button><span id="openInfo" class="info-i" tabindex="0" role="img" aria-label="">ⓘ</span>
       <input type="file" id="fLoad" accept=".html,.json" style="display:none">
+    </div>
+    <div id="saveMenu" class="dd-list" role="menu" aria-labelledby="bSave" hidden>
+      <div class="sm-row" role="none"><span class="sm-lbl" aria-hidden="true">PNG</span><button type="button" class="sm-chip" role="menuitem" data-s="png1" aria-label="PNG x1">x1</button><button type="button" class="sm-chip" role="menuitem" data-s="png2" aria-label="PNG x2">x2</button><button type="button" class="sm-chip" role="menuitem" data-s="png3" aria-label="PNG x3">x3</button></div>
+      <div class="sm-row" role="none"><button type="button" class="sm-item" role="menuitem" data-s="webm">WebM</button></div>
+      <div class="sm-row" role="none"><button type="button" class="sm-item" role="menuitem" data-s="html">HTML</button></div>
     </div>
     <div id="busy" class="hint"></div>
     <div id="note"></div>
     <details open><summary data-i18n="sec.picture"></summary>
+    <div class="chk"><input type="checkbox" id="drawNew"><label for="drawNew" data-i18n="draw.everyNew"></label></div>
+    <div id="daNowRow"><button type="button" id="bDrawNow"><span data-i18n="draw.now"></span></button></div>
+    <hr>
     <div class="chk"><input type="checkbox" id="windOn"><label for="windOn" data-i18n="opt.wind"></label><input type="range" id="windS" style="flex:1"><span class="hint" id="windV"></span></div>
+    <hr>
     <div class="row sel"><span data-i18n="lbl.region"></span><span class="ctl"><label class="ac"><input type="checkbox" id="region_a"><span data-i18n="auto.chk"></span></label><div class="dd" id="region"></div></span></div>
     <div class="row sel"><span data-i18n="lbl.rockLay"></span><span class="ctl"><label class="ac"><input type="checkbox" id="rockLay_a"><span data-i18n="auto.chk.rockLay"></span></label><div class="dd" id="rockLay"></div></span></div>
     <div class="row sel" id="plantRow"><span data-i18n="lbl.plant"></span><span class="ctl"><label class="ac"><input type="checkbox" id="plant_a"><span data-i18n="auto.chk.plant"></span></label><div class="dd" id="plant"></div></span></div>
@@ -139,6 +158,10 @@
 <script src="engine/orchid.js"></script>
 <script src="engine/inscribe.js"></script>
 <script src="engine/export.js"></script>
+<script src="engine/hang-i18n.js"></script>
+<script src="engine/hang.js"></script>
+<script src="engine/drawanim.js"></script>
+<script src="engine/drawui.js"></script>
 <script>
 'use strict';
 // ───────────────────────── UI ─────────────────────────
@@ -335,7 +358,7 @@ function setSel(id, v) {
     const ov = Object.assign({}, P.handOv);
     if (v === 'auto') { delete ov[id]; P[id] = id === 'inkMode' ? 'two' : 'auto'; } else { ov[id] = v; P[id] = v; }
     P.handOv = ov;
-  } else { if (SEL_IDS.includes(id)) dropLegacy(); P[id] = v; if (id === 'rockLay') syncRock(); }
+  } else { if (SEL_IDS.includes(id)) dropLegacy(); if (id === 'format') delete P.aspect; P[id] = v; if (id === 'rockLay') syncRock(); }   // P.aspect: 걸어 두기에서 '편집으로' 가져온 화면비 그림
 }
 // 지금 그림에서 뽑힌 값 (내부 키)
 function nowOf(id, sc) {
@@ -467,15 +490,15 @@ $('bHandAuto').onclick = () => { P.handOv = {}; appliedStyleKey = ''; regen(); }
 // 직전 그림으로: '새 그림'·시드 입력으로 지나간 시드를 쌓아 두고 하나씩 되돌림 (편집 내용은 기억하지 않음, 사용자 2026-11-30)
 const seedHist = [];
 function pushSeed() { seedHist.push(P.seed); if (seedHist.length > 100) seedHist.shift(); $('bPrev').disabled = false; }
-$('bPrev').onclick = () => { if (!seedHist.length) return; dropLegacy(); P.seed = seedHist.pop(); $('bPrev').disabled = !seedHist.length; regen(); };
-$('bSeed').onclick = () => { pushSeed(); dropLegacy(); P.seed = (Math.random() * 1e6) | 0; regen(); };
+$('bPrev').onclick = () => { if (!seedHist.length) return; dropLegacy(); delete P.aspect; P.seed = seedHist.pop(); $('bPrev').disabled = !seedHist.length; regen(); DrawUI.onNew(); };
+$('bSeed').onclick = () => { pushSeed(); dropLegacy(); delete P.aspect; P.seed = (Math.random() * 1e6) | 0; regen(); DrawUI.onNew(); };
 // 시드 입력칸: 그림마다 지금 시드를 "시드: N" 으로 채움(입력 중이면 두고). Enter 나 초점이 벗어나면 숫자만 읽어 그 시드로 다시 그림
 // 정보줄(#info)에는 시드를 빼고 생성 시간만 (사전 info.seed)
 function showSeed() { const el = $('seedIn'); if (el && document.activeElement !== el) el.value = I18N.t('seed.show', { seed: P.seed }); }
 function applySeed() {
   const el = $('seedIn'), d = (el.value.match(/\d+/g) || []).join('');
   const n = d ? Math.min(+d, 2147483647) : NaN;
-  if (Number.isFinite(n) && n !== P.seed) { pushSeed(); dropLegacy(); P.seed = n; regen(); }
+  if (Number.isFinite(n) && n !== P.seed) { pushSeed(); dropLegacy(); delete P.aspect; P.seed = n; regen(); DrawUI.onNew(); }
   el.value = I18N.t('seed.show', { seed: P.seed });
 }
 $('seedIn').addEventListener('focus', () => { const el = $('seedIn'); el.value = String(P.seed); el.select(); });
@@ -489,14 +512,53 @@ showSeed();
 function composite(withOverlay) {
   render();
   const t = document.createElement('canvas'); t.width = cv.width; t.height = cv.height; const c = t.getContext('2d');
-  c.drawImage(cv, 0, 0); c.drawImage($('ins'), 0, 0); if (withOverlay) c.drawImage(ov, 0, 0);
+  c.drawImage(cv, 0, 0, t.width, t.height); c.drawImage($('ins'), 0, 0, t.width, t.height); if (withOverlay) c.drawImage(ov, 0, 0, t.width, t.height);
   return t.toDataURL('image/png');
 }
-// PNG 하나 + 배율(1×·2×·3×). 2·3배는 같은 그림을 더 큰 해상도로 다시 그림 (풍선 도움말 hi.title)
-$('bPng').onclick = () => { const k = +$('pngScale').value; if (k > 1) Exporter.savePNGHi(k); else Exporter.savePNG(); };
-$('bHtml').onclick = () => Exporter.saveHTML();
-$('bWebm').onclick = () => Exporter.saveWebM();
+// 저장 메뉴 하나로 (사용자 2026-12-10): PNG x1·x2·x3 / WebM / HTML. 칩·항목을 누르면 바로 저장
+// 키보드: 단추에서 Enter·Space·↓ 로 열기, 메뉴에서 화살표로 움직임, Esc 닫고 단추로, Tab 닫기. 그림 편집 단축키가 받지 않게 keydown 은 여기서 멈춤
+(() => {
+  const btn = $('bSave'), menu = $('saveMenu'), items = () => [...menu.querySelectorAll('[role=menuitem]')];
+  const run = { png1: () => Exporter.savePNG(), png2: () => Exporter.savePNGHi(2), png3: () => Exporter.savePNGHi(3), webm: () => Exporter.saveWebM(), html: () => Exporter.saveHTML() };
+  const isOpen = () => !menu.hidden;
+  function open(focusLast) {
+    if (ddOpen) ddOpen.close(false);
+    menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect(), w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + 'px';
+    menu.style.top = (r.bottom + 2 + h > innerHeight - 4 && r.top - h - 2 > 4 ? r.top - h - 2 : r.bottom + 2) + 'px';
+    const it = items(); (focusLast ? it[it.length - 1] : it[0]).focus();
+  }
+  function close(focusBtn) { if (!isOpen()) return; menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus(); }
+  btn.addEventListener('click', () => (isOpen() ? close(true) : open()));
+  btn.addEventListener('keydown', e => {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(e.key === 'ArrowUp'); }
+  });
+  menu.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; close(true); run[b.dataset.s](); });
+  menu.addEventListener('keydown', e => {
+    const it = items(), i = it.indexOf(document.activeElement);
+    if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1; it[(i + d + it.length) % it.length].focus(); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); it[e.key === 'Home' ? 0 : it.length - 1].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    else if (e.key === 'Tab') close(false);
+    e.stopPropagation();
+  });
+  document.addEventListener('mousedown', e => { if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) close(false); }, true);
+  window.addEventListener('resize', () => close(false));
+  $('panel').addEventListener('scroll', () => close(false));
+})();
 $('bLoad').onclick = () => $('fLoad').click();
+// '열기' 옆 ⓘ: HTML로 저장한 파일을 다시 열 수 있다는 짧은 안내 (마우스·키보드 초점)
+{ const ic = $('openInfo'), on = () => { ic.setAttribute('aria-label', I18N.t('open.info')); showTip(ic, I18N.t('open.info')); };
+  ic.setAttribute('aria-label', I18N.t('open.info'));
+  ic.addEventListener('mouseenter', on); ic.addEventListener('focus', on);
+  ic.addEventListener('mouseleave', hideTip); ic.addEventListener('blur', hideTip); }
+// 안내 ⓘ (data-tipk="문구 키"): 마우스·키보드 초점에 짧은 안내. 패널이 나중에 만들어져도 되게 문서에서 받음
+{ const tipOf = e => e.target.closest && e.target.closest('.info-i[data-tipk]');
+  const on = e => { const ic = tipOf(e); if (!ic) return; const t = I18N.t(ic.dataset.tipk); ic.setAttribute('aria-label', t); showTip(ic, t); };
+  const off = e => { if (tipOf(e)) hideTip(); };
+  document.addEventListener('mouseover', on); document.addEventListener('focusin', on);
+  document.addEventListener('mouseout', off); document.addEventListener('focusout', off); }
 // 불러오기: 상태를 먼저 읽어 옛 칸(구도·바위)을 새 칸(바위 배치·난 배치)으로 옮긴 뒤 넘김 (migrateState). 읽지 못하면 export.js 가 알림
 $('fLoad').onchange = () => {
   const f = $('fLoad').files[0]; $('fLoad').value = ''; if (!f) return;
@@ -504,7 +566,7 @@ $('fLoad').onchange = () => {
   rd.onload = () => {
     const txt = String(rd.result), m = txt.match(/<script type="application\/json" id="nanhwa-state">([\s\S]*?)<\/script>/);
     let st = null; try { st = JSON.parse(m ? m[1] : txt); } catch (e) { st = null; }
-    if (st && st.P) { if (Exporter.applyState(migrateState(st))) $('busy').textContent = I18N.t('exp.loaded'); }
+    if (st && st.P) { if (Exporter.applyState(migrateState(st))) { $('busy').textContent = I18N.t('exp.loaded'); if (st.screen && window.Hang && Hang.offerScreen) Hang.offerScreen(st); } }
     else Exporter.loadFile(f);
   };
   rd.readAsText(f);
@@ -523,7 +585,7 @@ window.onLangChange = () => { if (ddOpen) ddOpen.close(false); hideTip(); fillAl
 window.setP = (o) => { Object.assign(P, o); syncRock(); syncFormat(); for (const k in inputs) { inputs[k].inp.value = P[k]; inputs[k].show(); } regen(); };
 window.addEventListener('resize', resize);
 if (Exporter.initialState) Exporter.applyState(migrateState(Exporter.initialState), true);
-else P.seed = (Math.random() * 1e6) | 0;   // 첫 그림도 접속할 때마다 새로 (사용자 2026-12-07. 엔진 기본값 7은 회귀용으로 그대로)   // 저장한 HTML에서 넘어온 상태
+else P.seed = (window.Hang && Hang.firstVisitSeed && Hang.firstVisitSeed()) ?? ((Math.random() * 1e6) | 0);   // 첫 그림도 접속할 때마다 새로 (사용자 2026-12-07. 엔진 기본값 7은 회귀용으로 그대로)   // 저장한 HTML에서 넘어온 상태
 resize();
 requestAnimationFrame(frame);
 </script>

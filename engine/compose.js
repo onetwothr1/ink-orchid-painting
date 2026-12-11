@@ -517,6 +517,7 @@ function cardTall(W, H, lay, r, rs, card, reg) {
     const o = A === 'J' ? { x: X(R(0.4, 0.5)), y: Y(R(0.86, 0.93)), at: 'ground', allow: {} }
       : A === 'I' ? { x: X(R(0.3, 0.45)), y: Y(R(0.72, 0.84)), at: 'ground', allow: {} }
       : rootAt(0.08, 0.3, 0.84, 0.94);
+    const foot0 = { y: o.y, at: o.at };                                // 돌에 앉히기 전 땅 (반세 포기 자리, counterFoot)
     if (lowArch) sitRock(o);
     o.host = true; S(o);
     const tt = A === 'H' ? R(0.5, 0.6) : A === 'I' ? R(0.52, 0.62) : A === 'J' ? R(0.3, 0.45) : dense ? R(0.36, 0.52) : R(0.3, 0.48);
@@ -526,8 +527,11 @@ function cardTall(W, H, lay, r, rs, card, reg) {
     if (tf > 0.97) o.allow = Object.assign({}, o.allow, { [side === 'left' ? 'right' : 'left']: true });   // 주선이 반대 테두리를 나감(출구)
     o.both = A === 'J' || counterOn === 'leaves';
     if (counterOn === 'clump') {                                         // 반세: 밑동 가까이 작은 둘째 포기, 반대로 기움
-      const g = { x: o.x + s * W * R(0.12, 0.24), y: o.at === 'cut' ? -0.01 * H : o.y + H * R(-0.01, 0.01), at: o.at === 'cut' ? 'cut' : 'ground', allow: o.at === 'cut' ? { bottom: true } : {}, s: -s, sc: R(0.3, 0.45) };
-      g.T = [g.x - s * W * R(0.2, 0.35), Y(tOf(g.y) - R(0.22, 0.32))]; g.axis = Math.PI / 2 + s * R(10, 30) * DEG; S(g);
+      const f = counterFoot(o, foot0);
+      const g = { x: o.x + s * W * R(0.12, 0.24), y: f.at === 'cut' ? -0.01 * H : f.y + H * R(-0.01, 0.01), at: f.at === 'cut' ? 'cut' : 'ground', allow: f.at === 'cut' ? { bottom: true } : {}, s: -s, sc: R(0.3, 0.45) };
+      g.T = [g.x - s * W * R(0.2, 0.35), Y(tOf(g.y) - R(0.22, 0.32))]; g.axis = Math.PI / 2 + s * R(10, 30) * DEG;
+      const x0 = g.x;
+      if (clearOfRocks(g, rocks, s, W, H)) { g.T[0] += g.x - x0; S(g); }   // 돌 속이면 윤곽 밖으로, 못 빼면 반세 포기 없음
     }
     if (A === 'H') zt = [0.04, 0.97, 0.03, Math.max(0.3, tt - 0.08)], role = 'block';
     else if (A === 'I') zt = [0.03, 0.97, 0.03, 0.97], role = 'field';     // 글씨 속의 난: 화면 전체가 글 자리, 줄마다 난의 윤곽에서 끊음 (textfield/OBS.md)
@@ -1452,6 +1456,28 @@ function guestAim(g, W, H, R, flat) {
   else if (h === 'hang') { g.T = [g.x + d * W * R(0.18, 0.3) * k, g.y - H * R(0.15, 0.25) * k]; g.axis = (d > 0 ? 0 : Math.PI) - d * R(20, 45) * DEG; }
   if (g.T) g.T[1] = Math.max(0.03 * H, g.T[1]);
 }
+// ── 반세(둘째) 포기의 땅 (사용자 2026-12-10 '허공 난': 작은 바위 옆 허공에 포기가 뜸, 시드 18495·132232·535228·20261212) ──
+// lowStone 이 주 포기를 돌 위·뒤(top/back)로 옮기면 o.y 가 돌 정수리가 되는데, 반세 포기는 그 높이를 땅으로 여겨 돌 곁 허공에 섰음.
+// 반세 포기는 돌에 앉히기 전 주 포기의 땅(foot0)에 둠. 주 포기가 땅에 그대로 있으면(ground·cut) 예전과 같음
+function counterFoot(o, foot0) { return o.at === 'ground' || o.at === 'cut' ? { y: o.y, at: o.at } : foot0; }
+// 땅 포기의 밑동이 돌(곁돌 포함) 속이면 그 돌의 윤곽 밖으로 (먼저 dir 쪽, 안 되면 반대쪽). 난수를 쓰지 않음. 못 빼면 false
+function clearOfRocks(g, rocks, dir, W, H) {
+  const all = Rock.flatten(rocks).filter(q => q && q.pts && q.pts.length > 2);
+  const hs = [0.01, 0.03, 0.06].map(k => Math.max(0, g.y) + k * H);
+  const hit = x => all.find(q => hs.some(y => Rock.contains(q, x, y)));
+  if (!hit(g.x)) return true;
+  for (const d of [dir, -dir]) {
+    let x = g.x, q;
+    for (let k = 0; k < 6 && (q = hit(x)); k++) {
+      let e = null;
+      for (const y of hs) { const xs = Rock.sideAt(q, y, d); if (xs != null && (e === null || (d > 0 ? xs > e : xs < e))) e = xs; }
+      if (e === null) break;
+      x = e + d * W * 0.025;
+    }
+    if (!hit(x) && x > W * 0.05 && x < W * 0.95) { g.x = x; return true; }
+  }
+  return false;
+}
 // 바위가 있는 그림의 포기에 표지를 실음: 바위 자리에 앉은 포기는 그 자리의 값, 나머지(땅·반세 포기)는 온전한 부채
 function markClumps(clumps, rocks, hostMark, s, r, W, H) {
   if (!rocks.length) return;
@@ -1493,6 +1519,7 @@ function cardFlat(W, H, lay, r, rs, card, reg, arch) {
   const cut = edge === 'cut' && !center;
   const o = { x: X(center ? R(0.4, 0.52) : R(0.16, 0.36)), y: cut ? -0.01 * H : Y(R(0.9, 0.96)), at: cut ? 'cut' : 'ground', allow: cut ? { bottom: true } : {}, s, host: true };
   let hostMark = null, lowLs = null;
+  const foot0 = { y: o.y, at: o.at };                                  // 돌에 앉히기 전 땅 (반세 포기 자리, counterFoot)
   if (arch === 'C1' || arch === 'C2') {
     const ls = lowStone(W, H, lay, r, rs, o, arch, s, side, true);
     rocks.push(ls.rk); if (ls.pair) rocks.push(ls.pair);
@@ -1509,12 +1536,14 @@ function cardFlat(W, H, lay, r, rs, card, reg, arch) {
   if (!o.both) o.both = counterOn === 'leaves';
   o.t = tOf(o.y); slots.push(o);
   if (A === 'K' || counterOn === 'clump') {                            // 둘째 포기: K 는 맞은편에서 마주 봄, 나머지는 밑동 가까이 작게 반대로
-    const k = A === 'K';
+    const k = A === 'K', f = counterFoot(o, foot0);
     const g = k ? { x: X(R(0.7, 0.86)), y: Y(R(0.88, 0.95)), at: 'ground', allow: {}, s: -s, sc: R(0.5, 0.75) }
-      : { x: o.x + s * W * R(0.14, 0.26), y: o.at === 'cut' ? -0.01 * H : Math.max(0.03 * H, o.y + H * R(-0.02, 0.01)), at: o.at === 'cut' ? 'cut' : 'ground', allow: o.at === 'cut' ? { bottom: true } : {}, s: -s, sc: R(0.3, 0.45) };
+      : { x: o.x + s * W * R(0.14, 0.26), y: f.at === 'cut' ? -0.01 * H : Math.max(0.03 * H, f.y + H * R(-0.02, 0.01)), at: f.at === 'cut' ? 'cut' : 'ground', allow: f.at === 'cut' ? { bottom: true } : {}, s: -s, sc: R(0.3, 0.45) };
     if (rocks.length && Rock.contains(rocks[0], g.x, g.y + 0.01 * H)) g.x = o.x - s * W * R(0.1, 0.18);   // 돌 속이면 반대쪽으로
     g.T = k ? [X(R(0.25, 0.4)), g.y + H * bh * R(0.5, 0.7)] : [g.x - s * W * R(0.15, 0.3), g.y + H * bh * R(0.35, 0.5)];
-    g.axis = Math.PI / 2 + s * R(10, 30) * DEG; g.t = tOf(g.y); slots.push(g);
+    g.axis = Math.PI / 2 + s * R(10, 30) * DEG; g.t = tOf(g.y);
+    const x0 = g.x;
+    if (clearOfRocks(g, rocks, k ? -s : s, W, H)) { g.T[0] += g.x - x0; slots.push(g); }   // 그래도 돌 속이면 윤곽 밖으로, 못 빼면 반세 포기 없음
   }
   if (lowLs && slots.length < 2 && rs() < 0.75) {                    // 낮은 돌 곁 손님
     const g = lowGuest(W, H, r, lowLs, o, s);

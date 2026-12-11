@@ -92,7 +92,7 @@ async function saveWebM() {
   if (!window.MediaRecorder) { busy(T('exp.noRec')); return; }
   const cv = $('cv'), comp = document.createElement('canvas'); comp.width = cv.width; comp.height = cv.height;
   const g = comp.getContext('2d'), wasWind = P.windOn; P.windOn = true;
-  let on = true; const draw = () => { if (!on) return; g.drawImage(cv, 0, 0); if ($('ins')) g.drawImage($('ins'), 0, 0); requestAnimationFrame(draw); }; draw();
+  let on = true; const draw = () => { if (!on) return; g.drawImage(cv, 0, 0, comp.width, comp.height); if ($('ins')) g.drawImage($('ins'), 0, 0, comp.width, comp.height); requestAnimationFrame(draw); }; draw();
   const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
   const rec = new MediaRecorder(comp.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6e6 }), chunks = [];
   rec.ondataavailable = e => chunks.push(e.data);
@@ -109,6 +109,6 @@ window.Exporter = { savePNG, savePNGHi, saveHTML, saveWebM, loadFile, getState, 
 window.Exporter.initialState = (() => {
   const m = location.hash.match(/^#state=(.*)$/);
   if (!m) return null;
-  try { const st = JSON.parse(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname); return st; } catch (e) { return null; }
+  try { const st = JSON.parse(decodeURIComponent(m[1])); history.replaceState(null, '', location.pathname + location.search); return st;  } catch (e) { return null; }   // ?wallpaper… 는 남김 (engine/hang.js)
 })();
 })();

@@ -532,6 +532,25 @@ function ragParts(parts, A, flow, seed, gap) {
     Object.assign(p, { y0: p.y0 + t, x: p.x + dx, cs, gap: gap * kg, sj: flow ? 0 : A * 0.1 });
   });
 }
+// ── 관지·인장이 화폭 밖으로 (사용자 2026-12-10 '관지·인장 잘림', 시드 310315·311323) ──
+// 화제가 테두리에 붙은 채 윤곽 줄을 다 쓰면, 관지의 '다음 줄' 자리(마지막 줄 - 0.95cs)가 화폭 밖이었고 인장도 그 밑을 따라 잘렸음.
+// 관지 줄이 화폭(freeRun 과 같은 0.015W 여백) 밖이면: ① 화제 줄 밑이 관지 + 인장만큼 실제로 비어 있는 줄(왼쪽 줄부터)
+// ② 없으면 화제 덩이를 안쪽으로 밀어 관지 줄 자리를 만듦. 관지 줄이 화폭 안이면 예전 그대로. 난수를 쓰지 않음
+const EDGE_M = 0.015;
+function kuanInside(kp, parts, kuan, ks, gap, g) {
+  const W = ins().width, H = ins().height, m = W * EDGE_M, half = ks * 0.6;          // half: 관지 줄 반폭 (글자 흔들림 여유)
+  const inX = x => x - half >= m && x + half <= W - m;
+  if (inX(kp.x)) return kp;
+  const need = kuan.length * ks * gap + clamp(ks * 1.5, 0.026 * H, 0.07 * H) * 1.6;   // 관지 길이 + 인장(띄움·세로 인장 여유). 인장 크기는 buildText 와 같은 셈
+  for (let j = parts.length - 1; j >= 0; j--) {
+    const p = parts[j], y0 = p.y0 + p.str.length * p.cs * (p.gap || gap) + p.cs * 0.5;
+    const room = g ? freeN(g, p.x, y0, ks, gap) * ks * gap : H * 0.97 - y0;
+    if (inX(p.x) && y0 + need <= H * 0.97 && room >= need) return { str: kuan, x: p.x, y0, cs: ks };
+  }
+  const x = clamp(kp.x, m + half, W - m - half), dx = x - kp.x;
+  for (const p of parts) p.x += dx;
+  return Object.assign({}, kp, { x });
+}
 // 영역 계획: 윤곽(줄 목록)대로 줄마다 Calli.layoutText(한 줄)로 씀. 관지는 마지막 줄 아래(자리가 있으면) 또는 다음 줄
 function layoutCard(body, kuan) {
   const C = spec.card, prm = spec.prm, kr = prm.kuanRatio;
@@ -632,6 +651,7 @@ function layoutCard(body, kuan) {
     else {
       const j = parts.length, q = ol[j];
       kPart = q ? { str: kuan, x: q.x + cs * 0.3, y0: q.y0 + cs * (body ? 1.2 : 0), cs: ks } : { str: kuan, x: (last ? last.x : ol[0].x) - cs * 0.95, y0: (last ? last.y0 : ol[0].y0) + cs, cs: ks };
+      kPart = kuanInside(kPart, parts, kuan, ks, prm.gap, g);
     }
   }
   // 한 줄 글씨 층: 배치는 'verse'(한 줄 그대로) — 'auto' 면 40자 넘는 줄을 두 줄로 접어 글자가 작아짐
@@ -732,8 +752,13 @@ function sealPos() {
   if (!n) return { x: W * 0.85, y: H * 0.85 };
   const m = xform(n), an = base[n].an, [ax, ay] = mapPt(m, an.x, an.y), cs = (base.text || base[n]).an.cs * m.k;
   let x = ax - s.width / 2, y = ay + s.height * 0.3;
-  if (y + s.height > H * 0.975) { x -= cs * 1.4; y = Math.max(layer.text ? layer.text.y : 0, H * 0.975 - s.height); }
-  return { x, y };
+  if (y + s.height > H * 0.975) {
+    // 밑이 모자라면 다음 줄(왼쪽) 자리로. 그 자리가 화폭 밖이면 반대쪽(오른쪽)으로 (사용자 2026-12-10 관지·인장 잘림)
+    x = x - cs * 1.4 >= W * EDGE_M ? x - cs * 1.4 : x + cs * 1.4; y = Math.max(layer.text ? layer.text.y : 0, H * 0.975 - s.height);
+  }
+  // 화폭 안으로 (자동 자리만. 관지가 테두리에 붙어 인장이 관지보다 넓으면 반쯤 밖이었음)
+  const e = W * EDGE_M;
+  return { x: clamp(x, e, Math.max(e, W - e - s.width)), y: clamp(y, e, Math.max(e, H - e - s.height)) };
 }
 function paint() {
   const c = ins(); if (!c) return;
@@ -775,7 +800,7 @@ async function compose(sc) {
   if (!libReady) libReady = Calli.loadTextLib();
   await libReady; await Seal.loadFont();
   if (panelBuilt && !$i('iItem').options.length) fillItems();   // 글 목록은 불러온 뒤에 채움
-  const key = P.seed + '|' + O.mode + '|' + (P.region || '') + '|' + (P.card || '') + '|' + (sc.layout && sc.layout.format) + '|' + P.rockMode + '|' + (P.rockLay || '') + '|' + (P.plant || '');   // 화폭·바위(바위 배치)·난 배치가 바뀌면 화제 자리도 새로
+  const key = P.seed + '|' + O.mode + '|' + (P.region || '') + '|' + (P.card || '') + '|' + (sc.layout && sc.layout.format) + '|' + P.rockMode + '|' + (P.rockLay || '') + '|' + (P.plant || '') + (P.aspect > 0 ? '|a' + (+P.aspect).toFixed(3) : '');   // 화폭·바위(바위 배치)·난 배치가 바뀌면 화제 자리도 새로
   if (keepOnce && spec) { specKey = key; keepOnce = false; }        // 불러온 사양은 첫 그림에서 그대로 (옛 파일의 specKey 형식이 달라도)
   if (!spec || (key !== specKey && !O.lock)) { spec = newSpec(sc); specKey = key; sel = null; redoStack.length = 0; }
   if (sel && isPicSel(sel) && !(window.PicEdit && PicEdit.rectOf(sel.grp || sel.el))) sel = null;   // 새 장면에서 없어진 그림 요소
@@ -1156,7 +1181,7 @@ function buildPanel() {
       <div id="iSizeAdv"></div>
       <details><summary data-i18n="ins.custom"></summary><textarea id="iCustom" rows="3" data-i18n-ph="ins.custom.ph"></textarea><div class="hint" data-i18n="ins.custom.hint"></div><div class="btns"><button id="iCustomGo" data-i18n="ins.custom.go"></button><button id="iCustomClear" data-i18n="ins.custom.clear" data-i18n-title="ins.custom.clear.title"></button></div></details>
     </div>
-    <div class="sub2"><div class="chk"><input type="checkbox" id="iKuan"><label for="iKuan"><b data-i18n="ins.kuan"></b></label></div>
+    <div class="sub2"><div class="chk"><input type="checkbox" id="iKuan"><label for="iKuan"><b data-i18n="ins.kuan"></b></label><span class="info-i" tabindex="0" role="img" data-tipk="ins.kuan.info">ⓘ</span></div>
       <div class="row"><input id="iKuanStr" type="text"></div>
       <div class="btns"><button id="iKuanNew" data-i18n="ins.kuan.new"></button></div>
       <div id="iKuanAdv"></div>
@@ -1336,7 +1361,17 @@ function setState(s) { if (!s) return; spec = s.spec; specKey = s.specKey; Objec
 
 const Inscribe = window.Inscribe = { O, compose, last: null, dbg: { growOutline, fitGrow, fitOutline, geoOf, freeN, spec: () => spec, box: () => boxDiag }, getState, setState, paint, relabel, rebuild: () => buildText(), renderHi, undo, redo, stacks: () => [undoStack.length, redoStack.length],
   sel: { get: () => sel, set: v => { sel = v; drawEditHints(); }, ITEMS, GROUPS, rects: () => rects, rect: () => selRect(), hit: (x, y) => ({ handle: hitHandle(x, y), item: hitItem(x, y) }) },
-  match: { MATCH, planFeatures, matchScore, autoSpec, pickText, pickLen, fitOutline } };   // match: 그림 맞춤 손잡이·확인용
+  match: { MATCH, planFeatures, matchScore, autoSpec, pickText, pickLen, fitOutline },   // match: 그림 맞춤 손잡이·확인용
+  // 그리기 애니메이션(engine/drawanim.js)용: 지금 보이는 화제·관지의 획(글씨 캔버스 좌표로 옮긴 것, 쓰는 차례)과 글자 크기, 인장 캔버스와 자리
+  animParts() {
+    if (!spec) return null;
+    const one = n => {
+      if (!base[n] || !layer[n]) return null;
+      const m = xform(n);
+      return { cs: (base[n].an && base[n].an.cs || 30) * m.k, strokes: base[n].strokes.map(st => Object.assign({}, st, { pts: st.pts.map(p => [p[0] * m.k + m.tx, p[1] * m.k + m.ty]), hw: st.hw.map(h => h * m.k), arcK: (st.arcK || 1) / m.k })) };
+    };
+    return { text: one('text'), kuan: one('kuan'), seal: layer.seal ? Object.assign({ c: layer.seal }, sealPos()) : null };
+  } };
 window.onSceneReady = sc => { buildPanel(); Inscribe.pending = compose(sc); };
 window.addEventListener('DOMContentLoaded', () => { buildPanel(); setupDrag(); });
 if (document.readyState !== 'loading') setTimeout(() => { buildPanel(); setupDrag(); });

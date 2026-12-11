@@ -1194,6 +1194,30 @@ function stepWind(leaves, t, dt, W) {
 // ───────────────────────── WebGL ─────────────────────────
 const cv = document.getElementById('cv'), ov = document.getElementById('ov');
 const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true, stencil: true });
+// ── 실시간 고화질 (2026-12-11): 계획·좌표는 논리 크기(긴 변 FIXED_LONG)에서 그대로, 그림 버퍼만 LIVE_S 배.
+// cv.width/height 는 늘 논리 크기를 돌려줌(코드 전체가 논리 크기로 씀). 실제 픽셀은 gl.drawingBufferWidth/Height (pxW/pxH).
+// 걸어 두기(engine/hang.js)만 LIVE_S 를 바꿈. 1 이면 예전과 똑같음
+let LIVE_S = 1;
+if (typeof HTMLCanvasElement !== 'undefined' && cv instanceof HTMLCanvasElement) {   // (회귀 검사 node 환경엔 없음)
+  for (const k of ['width', 'height']) {
+    const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, k);
+    Object.defineProperty(cv, k, { configurable: true, get() { return Math.round(d.get.call(this) / LIVE_S); }, set(v) { d.set.call(this, Math.max(1, Math.round(v * LIVE_S))); } });
+  }
+}
+const pxW = () => gl.drawingBufferWidth || cv.width, pxH = () => gl.drawingBufferHeight || cv.height;
+const liveK = () => pxW() / cv.width;           // 논리 1px 의 실제 픽셀 수
+function setLiveScale(s) {
+  s = Math.max(1, +s || 1);
+  const vd = gl.getParameter(gl.MAX_VIEWPORT_DIMS) || [4096, 4096], lw = cv.width, lh = cv.height;
+  s = Math.min(s, vd[0] / lw, vd[1] / lh, Math.sqrt(16.6e6 / (lw * lh)));   // GPU 한계·메모리(약 16M 픽셀)
+  s = Math.round(s * 100) / 100;
+  if (Math.abs(s - LIVE_S) < 0.01) return LIVE_S;
+  LIVE_S = 1; cv.width = lw; cv.height = lh;                       // 논리 크기로 돌린 뒤 새 배율로
+  LIVE_S = s; cv.width = lw; cv.height = lh;
+  BR.baked = null; dirty = true;
+  return LIVE_S;
+}
+window.setLiveScale = setLiveScale; window.liveScale = () => LIVE_S;
 if (!gl) document.body.innerHTML = '<p style="padding:20px">' + (window.I18N ? I18N.t('webgl.none') : 'WebGL을 사용할 수 없습니다.') + '</p>';
 
 const NOISE_GLSL = `
@@ -1209,11 +1233,12 @@ varying vec2 v_uv; varying vec4 v_a; varying vec4 v_b;
 void main(){ v_uv=a_uv; v_a=a_a; v_b=a_b; gl_Position = vec4(a_pos/u_res*2.0-1.0, 0.0, 1.0); }`;
 const FS_INK = `precision highp float;
 varying vec2 v_uv; varying vec4 v_a; varying vec4 v_b;
-uniform vec3 u_ink; uniform float u_cov;
+uniform vec3 u_ink; uniform float u_cov; uniform float u_cut;
 ${NOISE_GLSL}
 void main(){
   float u = v_uv.x, s = v_uv.y;
   float seed = v_a.x, arc = v_a.y, hw = max(v_a.z, 0.35), dark = v_a.w;
+  if (u_cut >= 0.0 && arc - u_cut > hw * sqrt(max(0.0, 1.0 - s*s))) discard;   // 그리기 애니메이션(drawanim.js): 붓이 arc=u_cut 까지 온 획 (끝은 붓 폭만 한 둥근 머리)
   float load = v_b.x, dry = v_b.y * smoothstep(0.8, 2.5, hw), pool = v_b.z;
   float bw = v_b.w > 0.0 ? v_b.w : 1.0;                            // 붓털 굵기 배율 (획마다, 0이면 1: 바위 면처럼 젖은 넓은 측필은 결이 굵음)
   float across = clamp(s,-1.0,1.0) * hw / (1.1 * (1.0 + hw/14.0) * bw);  // 붓털 한 가닥 ≈ 2px, 넓은 측필은 붓털 묶음이 굵어짐
@@ -1232,7 +1257,7 @@ void main(){
 }`;
 const VS_PAPER = `attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos,0.0,1.0); }`;
 const FS_PAPER = `precision highp float;
-uniform vec2 u_res; uniform vec3 u_col; uniform float u_silk; uniform vec2 u_off; uniform float u_sc;
+uniform vec2 u_res; uniform vec3 u_col; uniform float u_silk; uniform vec2 u_off; uniform float u_sc; uniform float u_vig;
 ${NOISE_GLSL}
 void main(){
   vec2 p = (gl_FragCoord.xy + u_off) / u_sc;                      // 논리 좌표 (고화질 조각 렌더: u_off 조각 위치, u_sc 배율. 평소 0·1)
@@ -1241,7 +1266,7 @@ void main(){
   float weave = 0.5 + 0.5*sin(p.x*1.7)*sin(p.y*1.7);
   vec3 col = u_col * (0.93 + 0.09*big);
   col -= (0.018*fib + 0.012*weave*u_silk) * vec3(1.0,0.95,0.85);
-  vec2 c = p/u_res - 0.5; col *= 1.0 - 0.18*dot(c,c);
+  vec2 c = p/u_res - 0.5; col *= 1.0 - 0.18*u_vig*dot(c,c);   // u_vig: 걸어 두기(engine/hang.js)는 0 (화면 전체에 한 번만)
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -1260,6 +1285,7 @@ gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 
 const inkBuf = gl.createBuffer();
 const STRIDE = 12;
 let verts = new Float32Array(1);
+let STROKE_CUT = -1;                                  // 0 이상이면 획을 중심선 길이 STROKE_CUT px 까지만 그림 (engine/drawanim.js). 평소 -1
 const xs = new Float32Array(SEG + 1), ys = new Float32Array(SEG + 1), ths = new Float32Array(SEG + 1);
 
 function buildStrokes(list) {
@@ -1305,6 +1331,7 @@ function drawStrokes(list) {
   gl.uniform2f(gl.getUniformLocation(progInk, 'u_res'), cv.width, cv.height);
   gl.uniform3f(gl.getUniformLocation(progInk, 'u_ink'), 0.07, 0.065, 0.06);
   gl.uniform1f(gl.getUniformLocation(progInk, 'u_cov'), INK_COV);
+  gl.uniform1f(gl.getUniformLocation(progInk, 'u_cut'), STROKE_CUT);
   gl.drawArrays(gl.TRIANGLES, 0, n);
   locs.forEach(l => gl.disableVertexAttribArray(l));
 }
@@ -1405,7 +1432,7 @@ function quad(prog, tex) {
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.uniform1i(gl.getUniformLocation(prog, 'u_tex'), 0);
-  gl.uniform2f(gl.getUniformLocation(prog, 'u_res'), cv.width, cv.height);
+  gl.uniform2f(gl.getUniformLocation(prog, 'u_res'), pxW(), pxH());   // 텍스처 좌표(gl_FragCoord/u_res)라 실제 픽셀
   return loc;
 }
 function covBegin(fb) {                              // 덮개 버퍼에 먹 농도 모으기: RGB 최댓값, A 알파 합성
@@ -1431,22 +1458,23 @@ function drawPaper(kind) {
   gl.uniform3fv(gl.getUniformLocation(progPaper, 'u_col'), PAPER_COL[kind]);
   gl.uniform1f(gl.getUniformLocation(progPaper, 'u_silk'), kind === 'silk' ? 1 : 0);
   gl.uniform2f(gl.getUniformLocation(progPaper, 'u_off'), HIRES.ox, HIRES.oy);
-  gl.uniform1f(gl.getUniformLocation(progPaper, 'u_sc'), HIRES.S);
+  gl.uniform1f(gl.getUniformLocation(progPaper, 'u_sc'), HIRES.S * liveK());
+  gl.uniform1f(gl.getUniformLocation(progPaper, 'u_vig'), window.PAPER_VIG ?? 1);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
   gl.disableVertexAttribArray(loc);
 }
 function renderBrush(b) {
-  const W = cv.width, H = cv.height, fbs = brushTargets(W, H);
+  const fbs = brushTargets(pxW(), pxH());
   if (!fbs) return false;
   const kind = Brush.paperOf(scene.plan) || scene.paper || 'silk';
   const hv = Brush.heavyOf(scene);
   setViewport();
   const rocksAndGround = () => { drawRockFaces(); drawStrokesE(scene.rockStr.concat(scene.extra)); };
   if (hv) {
-    if (BR.baked !== scene) {                        // 정지 층 굽기 (장면·크기가 바뀔 때만)
+    if (BR.baked !== scene || BR.bakedHv !== hv) {   // 정지 층 굽기 (장면·크기·움직임 단계가 바뀔 때만)
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbs[1].fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       covBegin(fbs[1].fb); rocksAndGround(); drawLeaves(hv.frozen); covEnd();
-      BR.baked = scene;
+      BR.baked = scene; BR.bakedHv = hv;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbs[0].fb);
     gl.disable(gl.BLEND);
@@ -1456,17 +1484,21 @@ function renderBrush(b) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbs[0].fb); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     covBegin(fbs[0].fb); rocksAndGround(); drawLeaves(scene.leaves); covEnd();
   }
+  brushComposite(fbs[0].tex, kind, b);
+  return true;
+}
+// 덮개 버퍼(먹 농도) tex 를 바탕(kind) 위에 합성해 화면에 그림 (renderBrush 의 마지막 단계, drawanim.js 도 씀)
+function brushComposite(tex, kind, b) {
   drawPaper(kind);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const l = quad(BR.prog, fbs[0].tex);
+  const l = quad(BR.prog, tex);
   gl.uniform1f(gl.getUniformLocation(BR.prog, 'u_paper'), kind === 'paper' ? 1 : 0);
   gl.uniform1f(gl.getUniformLocation(BR.prog, 'u_dw'), b.darkWins ? 1 : 0);
   gl.uniform3f(gl.getUniformLocation(BR.prog, 'u_ink'), 0.07, 0.065, 0.06);
   gl.uniform2f(gl.getUniformLocation(BR.prog, 'u_off'), HIRES.ox, HIRES.oy);
-  gl.uniform1f(gl.getUniformLocation(BR.prog, 'u_sc'), HIRES.S);
+  gl.uniform1f(gl.getUniformLocation(BR.prog, 'u_sc'), HIRES.S * liveK());
   gl.drawArrays(gl.TRIANGLES, 0, 6);
   gl.disableVertexAttribArray(l);
-  return true;
 }
 // ── 고화질 렌더 (UI 2026-11-29) ──
 // 계획은 1400px(FIXED_LONG)에서 지은 그대로 두고, 그리기만 S배 해상도로 함. 캔버스를 키우지 않고 같은 크기의 조각(tile)으로 나눠
@@ -1476,8 +1508,8 @@ function renderBrush(b) {
 let HIRES = { S: 1, ox: 0, oy: 0 };
 // m: 그림 편집의 소속별 변환(화면 좌표 p' = p·k + t, PicEdit). 뷰포트로 옮기고 키움 → 바위 면·스텐실·획·결이 모두 함께 따라감
 function setViewport(m) {
-  const W = cv.width, H = cv.height, S = HIRES.S;
-  if (!m) { gl.viewport(-HIRES.ox, -HIRES.oy, W * S, H * S); return; }
+  const W = cv.width, H = cv.height, S = HIRES.S * liveK();
+  if (!m) { gl.viewport(-HIRES.ox, -HIRES.oy, Math.round(W * S), Math.round(H * S)); return; }
   gl.viewport(Math.round(m.tx * S - HIRES.ox), Math.round((H * (1 - m.k) - m.ty) * S - HIRES.oy), Math.round(W * m.k * S), Math.round(H * m.k * S));
 }
 function maxHiScale() {
@@ -1485,6 +1517,10 @@ function maxHiScale() {
   return Math.max(1, Math.floor(Math.min(vd[0] / cv.width, vd[1] / cv.height)));
 }
 function renderHi(S) {
+  const live = LIVE_S; if (live !== 1) setLiveScale(1);            // 조각 렌더는 논리 크기 버퍼에서
+  try { return renderHiTiles(S); } finally { if (live !== 1) { setLiveScale(live); render(); } }
+}
+function renderHiTiles(S) {
   S = Math.max(1, Math.min(S | 0, maxHiScale()));
   const W = cv.width, H = cv.height, OW = W * S, OH = H * S, m = 24, TW = W - 2 * m, TH = H - 2 * m;
   const out = document.createElement('canvas'); out.width = OW; out.height = OH;
@@ -1690,7 +1726,7 @@ function drawXf(m, draw) {                           // 변환 m(반전이면 �
   const id = !m || (m.k === 1 && m.tx === 0 && m.ty === 0 && !(m.f < 0));
   if (id) { draw(); return; }
   if (!(m.f < 0)) { setViewport(m); draw(); setViewport(); return; }
-  const W = cv.width, H = cv.height, T = mirTarget(W, H), H0 = HIRES, A = W / 2 * H0.S - H0.ox;
+  const W = pxW(), H = pxH(), T = mirTarget(W, H), H0 = HIRES, A = cv.width / 2 * H0.S * liveK() - H0.ox;   // W·H: 실제 픽셀
   const prevFB = gl.getParameter(gl.FRAMEBUFFER_BINDING), stOn = gl.isEnabled(gl.STENCIL_TEST), cc = gl.getParameter(gl.COLOR_CLEAR_VALUE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.clearColor(cc[0], cc[1], cc[2], cc[3]);
@@ -1759,13 +1795,14 @@ function drawOverlay() {
 // ───────────────────────── 화면 · 루프 ─────────────────────────
 let dirty = true, t = 0, sizedKey = '', appliedStyleKey = '', genMs = 0;
 const FIXED_LONG = 1400;
-function sizeCanvas(ratio) {
+// long: 내부 해상도 긴 변. 걸어 두기(P.aspect)는 화면비가 극단이어도 짧은 변이 너무 작지 않게 늘림
+function sizeCanvas(ratio, long = FIXED_LONG) {
   const st = document.getElementById('stage');
   const availH = st.clientHeight - 32, availW = st.clientWidth - 32;
   let h = availH, w = h * ratio;
   if (w > availW) { w = availW; h = w / ratio; }
   // 내부 해상도는 화폭 비율만으로 정함(긴 변 FIXED_LONG px). 계획이 픽셀로 지어지므로, 창 크기에 따라 같은 시드의 그림이 달라지지 않게 함 (2026-11-28). 화면에는 CSS 로 맞춤
-  const cw = ratio < 1 ? Math.round(FIXED_LONG * ratio) : FIXED_LONG, ch = ratio < 1 ? FIXED_LONG : Math.round(FIXED_LONG / ratio);
+  const cw = ratio < 1 ? Math.round(long * ratio) : long, ch = ratio < 1 ? long : Math.round(long / ratio);
   const key = [w, h, cw, ch].join();
   if (key === sizedKey) return;
   sizedKey = key;
@@ -1785,7 +1822,9 @@ function regen() {
   if (key !== appliedStyleKey) { applyStyle(layout.style, layout.count); appliedStyleKey = key; }
   dec.hand = layout.hand = handOf(P);                // 한 손: 화풍 값이 실린 뒤의 슬라이더 값
   PicEdit.onRegen();                                 // 그림 편집: 설정이 같으면(창 크기만 바뀜·불러오기) 유지, 다르면 비움
-  sizeCanvas(FORMATS[layout.format].ratio);
+  // P.aspect: 걸어 두기(engine/hang.js)가 화면비에 맞춰 그릴 때 화폭 비율만 바꿈 (구도는 가장 가까운 화폭 layout.format 으로). 없으면 화폭 비율
+  const asp = P.aspect > 0 ? +P.aspect : 0, ratio = asp || FORMATS[layout.format].ratio;
+  sizeCanvas(ratio, asp ? Math.max(FIXED_LONG, Math.round(760 * Math.max(ratio, 1 / ratio))) : FIXED_LONG);
   const t0 = performance.now();
   scene = makeScene(cv.width, cv.height, layout);
   const ms = performance.now() - t0;
@@ -1809,11 +1848,15 @@ function stats() {
     leaves: cl.n, cross: cl.cross.length, eye: cl.cross.some(p => p.eye),
     eyeH: (cl.cross.find(p => p.eye) || {}).h / cl.U / cl.scale, cross90: cl.cross.filter(p => p.ang > 62).length })), layout: scene.layout };
 }
+// window.MOTION (걸어 두기의 움직임 단계, engine/hang.js): fps 상한, onCost(렌더 ms, 시각) 로 프레임 비용을 알림. 없으면 기존대로
 function frame(now) {
+  const M = window.MOTION;
+  if (M && M.fps && frame.last && now - frame.last < 1000 / M.fps - 2) { requestAnimationFrame(frame); return; }
+  if (window.DrawAnim && DrawAnim.busy()) { frame.last = now; DrawAnim.tick(now); requestAnimationFrame(frame); return; }   // 그리는 동안: 바람 멈춤, 그림은 DrawAnim 이
   if (!frame.last) frame.last = now;
   const dt = Math.min(0.05, (now - frame.last) / 1000); frame.last = now;
   if (P.windOn) { const sub = 4; for (let k = 0; k < sub; k++) { t += dt / sub; stepWind(scene.leaves, t, dt / sub, cv.width); } }
-  if (P.windOn || dirty) { render(); dirty = false; }
+  if (P.windOn || dirty) { const t0 = performance.now(); render(); dirty = false; if (M && M.onCost) M.onCost(performance.now() - t0, now); }
   requestAnimationFrame(frame);
 }
 

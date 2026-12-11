@@ -147,6 +147,28 @@
     requestAnimationFrame(start);
     window.addEventListener('load', start, { once: true });
 
+    // on phones the first painting fills the width, so nothing hints that the strip scrolls:
+    // the first time it rises to the middle of the screen, slide it a little to the left and back, once
+    if (matchMedia('(max-width: 680px)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        if (!es.some(e => e.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(() => {
+          if (dragging) return;
+          const base = root.scrollLeft, D = 56, T = 1100, t0 = performance.now();
+          root.classList.add('is-drag');                               // no snapping while it moves
+          const step = now => {
+            const k = Math.min(1, (now - t0) / T);
+            root.scrollLeft = base + D * Math.sin(Math.PI * k) * (1 - 0.15 * k);   // out and back
+            if (k < 1 && !dragging) requestAnimationFrame(step);
+            else { root.scrollLeft = base; root.classList.remove('is-drag'); }
+          };
+          requestAnimationFrame(step);
+        }, 400);
+      }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });   // only once it reaches the middle band of the screen
+      io.observe(root);
+    }
+
     // keep the loop endless: when we drift into the outer copies, jump by one set (invisible)
     const recenter = () => {
       if (dragging) return;
