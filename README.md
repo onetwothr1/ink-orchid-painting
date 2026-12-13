@@ -4,9 +4,11 @@ English · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [�
 
 ![An ink orchid on a horizontal scroll, swaying in the wind](assets/readme/wind.webp)
 
-A generator that paints ink orchids (墨蘭) in the East Asian literati tradition. Each painting starts from a random layout of rocks and orchids, and is drawn with simulated brush and ink, with no pre-made assets. It then picks a classical poem that suits the painting and writes it in as an inscription, with a signature and a seal. Paint an orchid you like, then save it or keep it on your desktop.
+Paints random ink orchids (墨蘭) in the East Asian literati tradition, complete with a classical poem in calligraphy and a carved seal. Edit, save, or hang one as a live wallpaper on Windows or Mac.
 
-**[▶ Start painting](https://onetwothr1.github.io/ink-orchid-painting/) · [✦ How it works & how it's made](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
+**[▶ Start painting](https://onetwothr1.github.io/ink-orchid-painting/)**
+
+**[✦ How it works & how it's made](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
 ## Examples
 
@@ -20,19 +22,20 @@ A generator that paints ink orchids (墨蘭) in the East Asian literati traditio
 
 **[Curious how it works? Come see how it's made](https://onetwothr1.github.io/ink-orchid-painting/making-of/)**
 
+- Drawn entirely by code from a random seed. No AI, no image assets.
 - Imitates how ink spreads, fades and runs dry, modeled differently on xuan paper and on silk, and how a brush presses, turns and lifts.
 - Plans the composition first: where the weight sits and where the empty space stays.
 - Draws rocks and orchids according to a chosen style.
 - Chooses a poem that fits the painting (e.g. a painting with rocks leans toward poems about stone, one full of flowers toward poems about fragrance).
-- Composes the signature line from the date it was painted, combining the year's name in the sixty-year cycle, the month, a nearby solar term, and a time and place such as under the lamp or by a rainy window (e.g. "Painted under the lamp in early winter").
-- Writes it in with a brush, in a calligraphy style matched to the painting: every character's size, spacing, and ink load vary as a hand would, and some strokes are joined by the faint threads of a moving brush. Each calligraphy style differs in how much it flows and how much ink it carries.
-- Places the poem, a signature and a carved seal into a suitable empty area. The seal impression varies too, with chipped stone edges and uneven seal paste.
+- Composes the signature from the time it was painted and a setting, such as under the lamp or by a rainy window (e.g. "Painted under the lamp in early winter").
+- Brushes in the poem in a calligraphy style matched to the painting, varying flow and ink as a hand would.
+- Stamps a seal with chipped stone edges and uneven paste.
 
 ## How to enjoy it
 
 ![The painting as a live desktop wallpaper, swaying in the wind; then a folding screen; then a new painting drawn on blank paper](assets/readme/desktop.webp)
 
-- **Wallpaper mode**: click `Wallpaper mode` to hang the painting full screen, swaying in the wind, and let it change to a new one every few minutes or to "Today's orchid" each day. Paste its URL into Lively Wallpaper, Wallpaper Engine or Plash to use it as a live wallpaper, or save a PNG sized to your screen.
+- **Wallpaper mode**: click `Wallpaper mode` to hang the painting full screen, swaying in the wind, and let it change to a new one every few minutes or to "Today's orchid" each day. Paste its URL into Lively Wallpaper or Wallpaper Engine (Windows), or Plash (Mac) to use it as a live wallpaper, or save a PNG sized to your screen.
 - **Folding screen (beta)**: line up four or more hanging scrolls side by side, painted in the same hand.
 - **Watch it paint**: see rocks, leaves, flowers and the poem appear on blank paper, one stroke at a time.
 - `New painting` draws another one at random. Every painting has a seed, so you can return to one you liked.
