@@ -4,7 +4,7 @@
  *  · 패널 '그림' 맨 위: '새 그림마다 그려 가며 보여 주기'(체크, localStorage nanhwa.drawNew) + '지금 그림 그려 보기' 단추
  *  · 그림 오른쪽 아래 붓 단추: 평소엔 그림 위에 마우스를 올릴 때만 붓 아이콘. 처음 세 번 들어올 때는 글자까지 보였다가
  *    마우스가 그림 밖이면 4초 뒤 아이콘으로 줄며 사라짐 (올리면 다시 나타나는 것을 보고 익히게)
- *  · 그리는 중: 그림 아래 가운데 '바로 완성' 하나. 그림을 누르거나 Esc 를 눌러도 바로 완성. 메뉴를 만지는 것은 끊지 않음
+ *  · 그리는 중: 그림 아래 가운데 '바로 완성' 하나 (폰에서는 패널의 '지금 그림 그려 보기' 단추가 '바로 완성'으로 바뀜). 그림을 누르거나 Esc 를 눌러도 바로 완성. 메뉴를 만지는 것은 끊지 않음
  *  · 화면에 걸기(html.hang) 중에는 여기 단추를 감추고 hang.js 가 맡음 (막대 단추가 '바로 완성'으로 바뀜. 다른 누름으로는 끝내지 않음)
  * 생성기에서 새 그림·시드 바꿈·이전 그림이 DrawUI.onNew() 를 부름
  */
@@ -39,6 +39,14 @@ css.textContent = `
 #daNowRow { margin:2px 0 6px 22px; }
 #daNowRow button { display:inline-flex; align-items:center; gap:6px; }
 #daNowRow svg { width:14px; height:14px; }
+/* 폰: 그림 위 '바로 완성'은 그림을 가리므로 빼고, 그리는 동안 메뉴의 이 단추가 '바로 완성'으로 바뀜 (사용자 2026-12-29). 두 글자를 겹쳐 두어 단추 크기는 그대로 */
+#bDrawNow .lb { display:inline-grid; } #bDrawNow .lb > span { grid-area:1/1; text-align:center; } #bDrawNow .fin { visibility:hidden; }
+html.compact #frame #daFin, html.lying #frame #daFin { display:none; }
+html.compact.drawing #bDrawNow .go, html.lying.drawing #bDrawNow .go { visibility:hidden; }
+html.compact.drawing #bDrawNow svg, html.lying.drawing #bDrawNow svg { visibility:hidden; }
+html.compact.drawing #bDrawNow .fin, html.lying.drawing #bDrawNow .fin { transform:translateX(-10px); }   /* 아이콘 자리만큼 당겨 가운데로 */
+html.compact.drawing #bDrawNow .fin, html.lying.drawing #bDrawNow .fin { visibility:visible; }
+html.compact.drawing #bDrawNow, html.lying.drawing #bDrawNow { border-color:var(--acc); }
 `;
 document.head.appendChild(css);
 
@@ -57,7 +65,7 @@ function build() {
   fin.addEventListener('click', e => { e.stopPropagation(); finish(); });
   const cb = $('drawNew'), now = $('bDrawNow');
   if (cb) { cb.checked = pref(); cb.addEventListener('change', () => setPref(cb.checked)); }
-  if (now) { now.insertAdjacentHTML('afterbegin', BRUSH); now.addEventListener('click', play); }
+  if (now) { now.insertAdjacentHTML('afterbegin', BRUSH); now.addEventListener('click', () => (drawing() && phone() ? finish() : play())); }
   label();
   intro(frame);
 }
@@ -90,6 +98,7 @@ function finish() { if (window.DrawAnim && DrawAnim.busy()) DrawAnim.skip(); }
 // 그리는 동안 메뉴를 만지거나 밀어 봐도 그리기는 이어짐 (사용자 2026-12-29). 끝나는 때:
 //  · 그림을 누름, '바로 완성', Esc·스페이스  · 완성된 그림이 있어야 하는 일(이미지·영상 저장, 화면에 걸기, 화제 고치기, 편집 단축키)
 //  · 설정을 바꿔 그림이 실제로 달라짐 (drawanim.js 의 tick 이 새 장면을 보고 끝냄. 다시 지어도 같은 그림이면 이어 감)
+const phone = () => /\b(compact|lying)\b/.test(document.documentElement.className);
 const drawing = () => !!(window.DrawAnim && DrawAnim.busy()) && !hanging();
 const within = (e, q) => !!(e.target.closest && e.target.closest(q));
 // 그림 위를 누른 것은 편집 선택으로 넘기지 않음
@@ -112,7 +121,7 @@ document.addEventListener('click', e => {
 }, true);
 for (const ev of ['input', 'change']) document.addEventListener(ev, e => { if (drawing() && within(e, '#insPanel') && e.target.tagName !== 'TEXTAREA') finish(); });   // 올라오는 차례에: 스크롤하다 닿은 슬라이더의 헛값은 생성기가 앞에서 걸러 냄
 
-function onEnd(ev) { const f = $('frame'); if (f) f.classList.toggle('da-on', ev === 'start' && !hanging()); }
+function onEnd(ev) { const f = $('frame'), on = ev === 'start' && !hanging(); if (f) f.classList.toggle('da-on', on); document.documentElement.classList.toggle('drawing', on); }
 
 // 새 그림·시드 바꿈 뒤 (생성기에서 부름): 켜 두었으면 빈 종이부터
 function onNew() { if (!hanging() && pref()) play(); }   // 같은 차례에 바로: 다 된 그림이 한 프레임 비치지 않게
