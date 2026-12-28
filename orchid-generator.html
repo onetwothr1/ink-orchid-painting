@@ -609,6 +609,17 @@ $('fLoad').onchange = () => {
 })();
 window.onLangChange = () => { if (ddOpen) ddOpen.close(false); hideTip(); fillAll(); syncFormat(); syncDetail(); showSeed(); showInfo(); if (Inscribe.relabel) Inscribe.relabel(); };
 window.setP = (o) => { Object.assign(P, o); syncRock(); syncFormat(); for (const k in inputs) { inputs[k].inp.value = P[k]; inputs[k].show(); } regen(); };
+// 손가락으로 메뉴를 밀 때 슬라이더에 닿아도 값이 바뀌지 않게: 크롬은 손이 닿자마자 값을 바꾸므로(input), 그 첫 값은 잡아 두었다가
+// 스크롤이 되면(pointercancel) 버리고, 톡 누른 것이면(pointerup) 그때 적용. 옆으로 끌면 그 뒤의 input 이 그대로 감
+{ let g = null;                                         // { el, v: 닿기 전 값, held: 잡아 둔 값이 있음, moved, off: 스크롤로 버림 }
+  const on = (t, f) => document.addEventListener(t, f, true), mine = e => g && e.target === g.el;
+  on('pointerdown', e => { g = e.pointerType === 'touch' && e.target.type === 'range' ? { el: e.target, v: e.target.value } : null; });
+  on('pointermove', e => { if (mine(e)) g.moved = true; });
+  on('input', e => { if (!mine(e) || !e.isTrusted) return; if (g.moved && !g.off) { g.held = false; return; } g.held = !g.off; e.stopImmediatePropagation(); });
+  on('pointercancel', e => { if (mine(e)) { g.off = true; if (g.held) { g.held = false; g.el.value = g.v; } } });
+  on('pointerup', e => { if (mine(e) && g.held) { g.held = false; g.el.dispatchEvent(new Event('input', { bubbles: true })); } });
+  on('change', e => { if (mine(e) && g.off) e.stopImmediatePropagation(); });
+}
 // 좁은 화면 배치 (A안, 사용자 2026-12-29): 자주 쓰는 단추(새 그림·이전·저장·화면에 걸기)는 맨 아래 막대로, '오늘의 난'은 그림 밑 한 줄로. 넓어지면 제자리로
 const COMPACT = matchMedia('(max-width:560px), (max-width:760px) and (orientation:portrait)');
 const LYING = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');

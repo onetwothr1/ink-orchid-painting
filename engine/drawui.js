@@ -4,7 +4,7 @@
  *  · 패널 '그림' 맨 위: '새 그림마다 그려 가며 보여 주기'(체크, localStorage nanhwa.drawNew) + '지금 그림 그려 보기' 단추
  *  · 그림 오른쪽 아래 붓 단추: 평소엔 그림 위에 마우스를 올릴 때만 붓 아이콘. 처음 세 번 들어올 때는 글자까지 보였다가
  *    마우스가 그림 밖이면 4초 뒤 아이콘으로 줄며 사라짐 (올리면 다시 나타나는 것을 보고 익히게)
- *  · 그리는 중: 그림 아래 가운데 '바로 완성' 하나. 그림을 누르거나 아무 키·패널 조작을 해도 바로 완성
+ *  · 그리는 중: 그림 아래 가운데 '바로 완성' 하나. 그림을 누르거나 Esc 를 눌러도 바로 완성. 메뉴를 만지는 것은 끊지 않음
  *  · 화면에 걸기(html.hang) 중에는 여기 단추를 감추고 hang.js 가 맡음 (막대 단추가 '바로 완성'으로 바뀜. 다른 누름으로는 끝내지 않음)
  * 생성기에서 새 그림·시드 바꿈·이전 그림이 DrawUI.onNew() 를 부름
  */
@@ -87,20 +87,30 @@ function play() {
 }
 function finish() { if (window.DrawAnim && DrawAnim.busy()) DrawAnim.skip(); }
 
-// 그리는 중 아무 조작 → 바로 완성. 그림 위를 누른 것은 편집 선택으로 넘기지 않음
-function guard(e) {
-  if (!window.DrawAnim || !DrawAnim.busy() || hanging()) return;
-  if (e.target === fin) return;
-  // 손가락으로 메뉴를 밀어 볼 때: 단추·칸이 아닌 곳이면 그리는 모습을 끊지 않음
-  if (e.pointerType === 'touch' && e.target.closest && e.target.closest('#panel') && !e.target.closest('button, input, select, textarea, label, summary, a')) return;
-  // 새 그림·이전·시드 칸: 지금 그림을 완성하지 않음 (곧 새 그림이 빈 종이부터 그려지거나 바로 나타남)
-  if (e.target.closest && e.target.closest('#bSeed, #bPrev, #seedIn')) return;
-  if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
-  finish();
-  const f = $('frame');
-  if (f && f.contains(e.target) || (e.type === 'keydown' && (e.key === 'Escape' || e.key === ' '))) { e.preventDefault(); e.stopPropagation(); }
-}
-for (const ev of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(ev, guard, { capture: true, passive: false });
+// 그리는 동안 메뉴를 만지거나 밀어 봐도 그리기는 이어짐 (사용자 2026-12-29). 끝나는 때:
+//  · 그림을 누름, '바로 완성', Esc·스페이스  · 완성된 그림이 있어야 하는 일(이미지·영상 저장, 화면에 걸기, 화제 고치기, 편집 단축키)
+//  · 설정을 바꿔 그림이 실제로 달라짐 (drawanim.js 의 tick 이 새 장면을 보고 끝냄. 다시 지어도 같은 그림이면 이어 감)
+const drawing = () => !!(window.DrawAnim && DrawAnim.busy()) && !hanging();
+const within = (e, q) => !!(e.target.closest && e.target.closest(q));
+// 그림 위를 누른 것은 편집 선택으로 넘기지 않음
+document.addEventListener('pointerdown', e => {
+  if (!drawing() || e.target === fin || !within(e, '#frame')) return;
+  finish(); e.preventDefault(); e.stopPropagation();
+}, { capture: true, passive: false });
+document.addEventListener('keydown', e => {
+  if (!drawing() || within(e, 'textarea, input[type=text], .dd-list, #saveMenu')) return;   // 글 넣는 중, 열린 목록 안
+  const stopKey = e.key === 'Escape' || (e.key === ' ' && (!within(e, 'button, input, select, summary, a') || within(e, '#bDrawNow')));
+  if (stopKey) { finish(); e.preventDefault(); e.stopPropagation(); return; }
+  if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+  const undo = (e.ctrlKey || e.metaKey) && ['z', 'y'].includes((e.key || '').toLowerCase());
+  if (undo || (window.Inscribe && Inscribe.sel && Inscribe.sel.get())) finish();             // 되돌리기, 고른 것 지우기·옮기기·반전
+}, true);
+document.addEventListener('click', e => {
+  if (!drawing()) return;
+  const s = e.target.closest && e.target.closest('#saveMenu [data-s]');
+  if ((s && s.dataset.s !== 'html') || within(e, '#bHang, #insPanel button')) finish();
+}, true);
+for (const ev of ['input', 'change']) document.addEventListener(ev, e => { if (drawing() && within(e, '#insPanel') && e.target.tagName !== 'TEXTAREA') finish(); });   // 올라오는 차례에: 스크롤하다 닿은 슬라이더의 헛값은 생성기가 앞에서 걸러 냄
 
 function onEnd(ev) { const f = $('frame'); if (f) f.classList.toggle('da-on', ev === 'start' && !hanging()); }
 

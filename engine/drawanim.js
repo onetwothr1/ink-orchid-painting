@@ -358,6 +358,7 @@ const DrawAnim = window.DrawAnim = {
   },
   tick(now) {
     const me = A; if (!me || !me.busy) return;
+    if (scene !== me.sc && cv.width === me.W && cv.height === me.H && picKey(scene) === picKey(me.sc)) { me.sc = scene; me.need = true; }   // 다시 지었지만 같은 그림: 이어 그림
     if (scene !== me.sc || cv.width !== me.W || cv.height !== me.H) { stop('abort'); dirty = true; return; }   // 새 그림·크기 바뀜
     const t0 = performance.now();
     if (ST.last) { ST.gap.push(now - ST.last); if (ST.gap.length > 240) ST.gap.shift(); }
@@ -405,6 +406,10 @@ const DrawAnim = window.DrawAnim = {
   _timeline: (sc, cfg, parts) => timeline(bundlesOf(sc || scene, merge(CFG, cfg), parts), merge(CFG, cfg)),   // 확인용
 };
 
+// 그림을 정하는 값만 (바람에 흔들리며 바뀌는 값은 빼고). 두 장면이 같은 그림인지 볼 때
+function picKey(sc) {
+  return JSON.stringify([sc.paper, sc.plan && sc.plan.brush, sc.rocks, sc.leaves.map(l => [l.role, l.bx, l.by, l.L, l.th0, l.Th, l.maxW, l.dark, l.order])]);
+}
 function stop(reason) {
   const me = A; if (!me) return;
   me.busy = false; A = null;
