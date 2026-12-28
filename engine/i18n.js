@@ -15,6 +15,7 @@ const ko = {
   // ── 머리·단추
   'app.title': '묵란 생성기',
   // 패널 맨 위 짧은 도움말 (사용자 2026-11-29: 예전 app.sub 문구를 없애고 이 자리에). 자세한 것은 ⓘ 풍선(app.help.more)
+  'app.help.touch': '그림 속 난, 바위, 글씨를 눌러 고르고 끌어서 옮길 수 있어요',
   'app.help': '그림 요소를 눌러 선택·끌기 · Del 지우기 · M 좌우반전 · Ctrl+Z 되돌리기 · Ctrl+Shift+Z 다시 하기 · Esc 선택 풀기',
   'app.help.more': '화제·관지·인장, 난 포기, 꽃, 바위를 누르면 묶음이 선택됩니다(붉은 점선). 한 번 더 누르면 그 안의 하나만(파란 실선): 화제만, 꽃대 하나만, 바위만(위 포기는 두고).\n끌어서 옮기고, 네 모서리를 끌어 크기를 바꿉니다. 바위 묶음을 옮기면 그 위 포기도 함께 움직입니다. 화살표 키로 1px씩(Shift 는 10px) 옮깁니다.\nM 고른 포기·꽃·바위를 그 자리에서 좌우반전(다시 누르면 제자리. 글씨·인장은 뒤집지 않음).\nDel 지우기 · Ctrl+Z 되돌리기(20단계) · Ctrl+Shift+Z 또는 Ctrl+Y 다시 하기 · Esc 선택 풀기 · 빈 곳을 누르면 선택 풀림. 그림을 새로 그리면 편집은 처음으로 돌아갑니다.',
   'btn.new': '새 그림', 'btn.prev': '◀ 이전', 'btn.prev.title': '직전 그림으로 돌아갑니다 (편집 내용은 되돌리지 않음)', 'seed.show': '시드: {seed}', 'seed.title': '숫자를 넣고 Enter 를 누르면 그 시드로 다시 그립니다', 'btn.png': 'PNG', 'btn.html': 'HTML', 'btn.webm': '동영상(WebM)', 'btn.load': '열기', 'btn.save': '저장', 'open.info': 'HTML로 저장한 파일을 열면 그 그림을 이어서 편집할 수 있어요.', 'ins.kuan.info': '관지는 언제, 어떤 자리에서 그렸는지 적는 짧은 글이에요. 그해의 간지, 계절과 달 이름(맹동·중추 같은), 가까운 절기, 창가·등불 아래 같은 때와 자리를 \'그리다(寫)·장난삼아 그리다(戲墨)\' 같은 말과 엮어 오늘 날짜에 맞게 지어요. 화제가 있으면 \'옛 글귀를 옮겨 적다\' 같은 꼴도 나와요.',
@@ -139,6 +140,7 @@ const ko = {
 };
 // 번역 (검수·사용자 결정 반영 2026-12-05)
 const en = {"app.title":"Ink Orchid Painting Generator",
+  "app.help.touch":"Tap an orchid, rock, or inscription to select it, then drag to move it",
   "app.help":"Click an item to select it, drag to move · Del delete · M flip · Ctrl+Z undo · Ctrl+Shift+Z redo · Esc deselect",
   "app.help.more":"Click an inscription, signature, seal, orchid clump, flower, or rock to select the whole group (red dashed outline). Click again to select just one part of it (blue solid outline): only the inscription, a single flower stalk, or only the rock (leaving the clumps on top).\nDrag to move, and drag a corner to resize. Moving a rock group also moves the clumps on it. Arrow keys nudge by 1 px (Shift: 10 px).\nM flips the selected clump, flower, or rock horizontally in place (press again to flip back; text and seals are never flipped).\nDel delete · Ctrl+Z undo (20 steps) · Ctrl+Shift+Z or Ctrl+Y redo · Esc deselect · click an empty area to deselect. Drawing a new painting resets your edits.",
   "btn.new":"New painting",
@@ -519,6 +521,7 @@ const en = {"app.title":"Ink Orchid Painting Generator",
   "exp.html.open":"Open in the generator to keep editing",
   "exp.html.base":"generator"};
 const zh_Hans = {"app.title":"墨兰生成器",
+  "app.help.touch":"点选画中的兰、石或题字，拖动即可移动",
   "app.help":"点击画面元素可选择、拖动 · Del 删除 · M 水平翻转 · Ctrl+Z 撤销 · Ctrl+Shift+Z 重做 · Esc 取消选择",
   "app.help.more":"点击题字、落款、印章、兰丛、花或石，会选中整组（红色虚线）。再点一次，则只选中其中一个（蓝色实线）：只选题字、只选一根花茎、只选石（不含石上的兰丛）。\n拖动可移动，拖动四角可调整大小。移动石组时，石上的兰丛会一起移动。方向键每次移动 1 px（按住 Shift 为 10 px）。\nM 将所选兰丛、花、石就地水平翻转（再按一次还原；文字和印章不会翻转）。\nDel 删除 · Ctrl+Z 撤销（最多 20 步）· Ctrl+Shift+Z 或 Ctrl+Y 重做 · Esc 取消选择 · 点击空白处也会取消选择。重新生成画作后，编辑记录会清空。",
   "btn.new":"换一幅",
@@ -899,6 +902,7 @@ const zh_Hans = {"app.title":"墨兰生成器",
   "exp.html.open":"在生成器中打开并继续编辑",
   "exp.html.base":"生成器"};
 const zh_Hant = {"app.title":"墨蘭生成器",
+  "app.help.touch":"點選畫中的蘭、石或題字，拖曳即可移動",
   "app.help":"點選畫面元素可選取、拖曳 · Del 刪除 · M 左右翻轉 · Ctrl+Z 復原 · Ctrl+Shift+Z 重做 · Esc 取消選取",
   "app.help.more":"點選題字、落款、印章、蘭叢、花、石頭，會選取整個群組（紅色虛線）。再點一次，則只選取其中一個（藍色實線）：只選題字、只選一根花莖、只選石頭（上方的蘭叢不動）。\n拖曳即可移動，拖曳四個角可調整大小。移動石頭群組時，其上的蘭叢會一併移動。可用方向鍵每次移動 1 px（按住 Shift 為 10 px）。\nM 將所選的蘭叢、花、石頭就地左右翻轉（再按一次還原；文字與印章不會翻轉）。\nDel 刪除 · Ctrl+Z 復原（可復原 20 步） · Ctrl+Shift+Z 或 Ctrl+Y 重做 · Esc 取消選取 · 點選空白處也會取消選取。重新繪製畫作後，編輯內容會回到初始狀態。",
   "btn.new":"換一幅",

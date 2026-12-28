@@ -34,7 +34,8 @@ css.textContent = `
 #daFin { left:50%; bottom:14px; transform:translateX(-50%); padding:7px 16px; display:none; }
 #daFin:hover { background:rgba(30,26,22,.9); }
 #frame.da-on #daFin { display:flex; }
-#frame.da-on #daChip, html.hang #daChip, html.hang #daFin { display:none; }
+/* 폰(compact, 눕히면 lying): 그림을 가리지 않게 붓 단추는 뺌. 메뉴의 '지금 그림 그려 보기'로 */
+#frame.da-on #daChip, html.hang #daChip, html.hang #daFin, html.compact #daChip, html.lying #daChip { display:none; }
 #daNowRow { margin:2px 0 6px 22px; }
 #daNowRow button { display:inline-flex; align-items:center; gap:6px; }
 #daNowRow svg { width:14px; height:14px; }
@@ -90,6 +91,8 @@ function finish() { if (window.DrawAnim && DrawAnim.busy()) DrawAnim.skip(); }
 function guard(e) {
   if (!window.DrawAnim || !DrawAnim.busy() || hanging()) return;
   if (e.target === fin) return;
+  // 손가락으로 메뉴를 밀어 볼 때: 단추·칸이 아닌 곳이면 그리는 모습을 끊지 않음
+  if (e.pointerType === 'touch' && e.target.closest && e.target.closest('#panel') && !e.target.closest('button, input, select, textarea, label, summary, a')) return;
   // 새 그림·이전·시드 칸: 지금 그림을 완성하지 않음 (곧 새 그림이 빈 종이부터 그려지거나 바로 나타남)
   if (e.target.closest && e.target.closest('#bSeed, #bPrev, #seedIn')) return;
   if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;

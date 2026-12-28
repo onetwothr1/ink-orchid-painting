@@ -11,7 +11,12 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const busy = msg => { const b = $('busy'); if (b) b.textContent = msg || ''; };
+// done: 끝난 알림. 좁은 화면에서는 단추 위 한 줄을 차지하므로 6초 뒤 지움
+let busyT = 0;
+const busy = (msg, done) => {
+  const b = $('busy'); if (!b) return; b.textContent = msg || ''; clearTimeout(busyT);
+  if (done && document.documentElement.classList.contains('compact')) busyT = setTimeout(() => { b.textContent = ''; }, 6000);
+};
 const T = (k, v) => (window.I18N ? I18N.t(k, v) : k);
 // 내보낸 HTML 의 '이어서 편집하기' 는 늘 공개 생성기로 (사용자 2026-12-07: 만든 컴퓨터의 로컬 경로가 파일에 남거나 다른 컴퓨터에서 깨지지 않게)
 const GEN_URL = 'https://onetwothr1.github.io/ink-orchid-painting/orchid-generator.html';
@@ -59,8 +64,8 @@ async function savePNGHi(S) {
     if (window.Inscribe && Inscribe.renderHi) g.drawImage(Inscribe.renderHi(pic.width / $('cv').width), 0, 0);
     const blob = await new Promise(r => t.toBlob(r, 'image/png'));
     download(`orchid-${P.seed}-${stamp()}-x${pic.width / $('cv').width}.png`, URL.createObjectURL(blob));
-    busy(T('exp.hiDone', { s: pic.width / $('cv').width, w: t.width, h: t.height }));
-  } catch (e) { busy(T('exp.hiFail', { msg: e.message })); }
+    busy(T('exp.hiDone', { s: pic.width / $('cv').width, w: t.width, h: t.height }), true);
+  } catch (e) { busy(T('exp.hiFail', { msg: e.message }), true); }
 }
 function saveHTML() {
   const img = compositeCanvas().toDataURL('image/png'), st = JSON.stringify(getState()).replace(/</g, '\\u003c');
@@ -83,13 +88,13 @@ function loadFile(file) {
   rd.onload = () => {
     let txt = String(rd.result), st = null;
     const m = txt.match(/<script type="application\/json" id="nanhwa-state">([\s\S]*?)<\/script>/);
-    try { st = JSON.parse(m ? m[1] : txt); } catch (e) { busy(T('exp.loadFail')); return; }
-    if (applyState(st)) busy(T('exp.loaded'));
+    try { st = JSON.parse(m ? m[1] : txt); } catch (e) { busy(T('exp.loadFail'), true); return; }
+    if (applyState(st)) busy(T('exp.loaded'), true);
   };
   rd.readAsText(file);
 }
 async function saveWebM() {
-  if (!window.MediaRecorder) { busy(T('exp.noRec')); return; }
+  if (!window.MediaRecorder) { busy(T('exp.noRec'), true); return; }
   const cv = $('cv'), comp = document.createElement('canvas'); comp.width = cv.width; comp.height = cv.height;
   const g = comp.getContext('2d'), wasWind = P.windOn; P.windOn = true;
   let on = true; const draw = () => { if (!on) return; g.drawImage(cv, 0, 0, comp.width, comp.height); if ($('ins')) g.drawImage($('ins'), 0, 0, comp.width, comp.height); requestAnimationFrame(draw); }; draw();
@@ -104,7 +109,7 @@ async function saveWebM() {
   busy('');
 }
 
-window.Exporter = { savePNG, savePNGHi, saveHTML, saveWebM, loadFile, getState, applyState };
+window.Exporter = { savePNG, savePNGHi, saveHTML, saveWebM, loadFile, getState, applyState, say: busy };
 // 주소에 #state=… 가 있으면 그 상태로 시작 (저장한 HTML에서 넘어온 경우)
 window.Exporter.initialState = (() => {
   const m = location.hash.match(/^#state=(.*)$/);

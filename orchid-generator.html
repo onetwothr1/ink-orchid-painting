@@ -14,7 +14,7 @@
   #frame { position:relative; box-shadow:0 6px 40px rgba(0,0,0,.55); }
   #frame canvas { display:block; }
   #ov, #ins { position:absolute; left:0; top:0; pointer-events:none; }
-  #panel { width:320px; flex:none; overflow:auto; padding:14px 16px 24px; background:var(--panel); border-left:1px solid var(--line); }
+  #panel { position:relative; width:320px; flex:none; overflow:auto; padding:14px 16px 24px; background:var(--panel); border-left:1px solid var(--line); }
   h1 { font-size:15px; margin:0 0 2px; font-weight:600; }
   .sub { color:var(--mut); margin:0 0 12px; font-size:12px; }
   .info-i { cursor:help; color:var(--fg); opacity:.7; }
@@ -81,7 +81,32 @@
   .sub2 { background:#2a2622; border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:10px 0; }
   .sub2 > .chk:first-child, .sub2 > .row:first-child { border-bottom:1px solid var(--line); padding-bottom:6px; margin:0 0 8px; font-size:13.5px; }
   input[type=text], textarea { width:100%; box-sizing:border-box; background:#2f2b26; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font:inherit; }
-  @media (max-width:760px) { #wrap { flex-direction:column; } #panel { width:auto; border-left:0; border-top:1px solid var(--line); } }
+  #ov { touch-action:pinch-zoom; }                     /* 손가락으로 난·바위를 끌 때 화면이 따라 움직이지 않게 (두 손가락 확대는 그대로) */
+  #mbar { display:none; }
+  .c-only { display:none; }
+  /* 좁은 화면(폰, 2026-12-29): 그림은 위에 고정, 가운데 메뉴만 스크롤, 자주 쓰는 단추는 맨 아래 고정. html.compact 는 placeLayout() 이 붙임.
+     그림 칸 높이: 가로 그림은 폭에 꽉 차는 만큼, 세로 그림은 화면의 54% 까지 (--ar 화폭 비율은 orchid.js 의 fitBox) */
+  html.compact, html.compact body { overflow:hidden; overscroll-behavior:none; }   /* 아래로 당겨 새로 고침되면 그림을 잃음 */
+  html.compact #wrap { flex-direction:column; height:100dvh; }
+  html.compact:not(.hang) #stage { flex:none; box-sizing:border-box; padding:8px; height:min(54%, calc((100vw - 16px) / var(--ar, 1) + 16px)); }
+  html.compact #panel { flex:1; min-height:0; width:auto; border-left:0; border-top:1px solid var(--line); padding:10px 16px 20px; overscroll-behavior:contain; }
+  html.compact #todayBadge { position:static; flex:none; border-radius:0; border-top:1px solid var(--line); background:var(--panel); color:#d9a98f; text-align:center; padding:4px 12px; }
+  html.compact:not(.hang) #mbar { display:flex; gap:6px; flex:none; padding:7px 10px; background:var(--panel); border-top:1px solid var(--line); }
+  html.compact #mbar button { flex:1 1 auto; min-width:0; min-height:42px; padding:3px 6px; line-height:1.2; word-break:keep-all; }
+  @media (max-width:400px) { html.compact #bHang svg { display:none; } }
+  html.compact .c-only, html.lying .c-only { display:inline; }
+  html.compact .w-only, html.lying .w-only { display:none; }
+  /* 옆으로 눕힌 폰(html.lying): 배치는 넓은 화면 그대로, '오늘의 난'만 메뉴 맨 위로 (그림을 가리지 않게) */
+  html.lying #todayBadge { position:static; background:none; color:#d9a98f; padding:0 0 8px; }
+  html.compact input[type=text], html.compact textarea, html.compact select { font-size:16px; }   /* 16px 보다 작으면 아이폰이 칸을 누를 때 화면을 확대함 */
+  html.compact #seedIn { width:150px; font-size:16px; }
+  /* 저장·녹화 알림: 메뉴를 내려도 보이게 단추 막대 바로 위 */
+  html.compact #busy, html.compact #note { flex:none; margin:0; padding:6px 14px; font-size:12.5px; line-height:1.4; background:var(--panel); border-top:1px solid var(--line); text-align:center; }
+  html.compact #busy:empty, html.compact #note:empty, html.hang #busy, html.hang #note { display:none; }
+  html.compact #mainBtns { margin:8px 0; }
+  html.compact #mainBtns .brk { display:none; }          /* 시드 칸·열기를 한 줄에 */
+  html.compact #insSrc { height:auto; }                  /* 단추가 맨 아래에 고정이라 높이를 잡아 둘 필요가 없음 */
+  html.compact #bPrev, html.compact #bSave { white-space:nowrap; flex-shrink:0 !important; }
   /* 저장 메뉴 (PNG x1·x2·x3 / WebM / HTML) 와 '열기' 옆 ⓘ */
   #saveMenu { padding:4px 0; min-width:150px; }
   #saveMenu .sm-row { display:flex; align-items:center; gap:4px; padding:3px 8px; }
@@ -101,10 +126,10 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 data-i18n="app.title">묵란 생성기</h1>
       <a id="ghLink" href="https://github.com/onetwothr1/ink-orchid-painting" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub" style="margin-left:auto;display:inline-flex;color:inherit;opacity:.55;flex:none" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=.55"><svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
       <select id="langSel" style="width:auto;flex:none"><option value="ko">한국어</option><option value="en">English</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select></div>
-    <p class="sub"><span data-i18n="app.help"></span> <span class="info-i" tabindex="0" data-i18n-title="app.help.more">ⓘ</span></p>
+    <p class="sub"><span class="w-only"><span data-i18n="app.help"></span> <span class="info-i" tabindex="0" data-i18n-title="app.help.more">ⓘ</span></span><span class="c-only" data-i18n="app.help.touch"></span></p>
     <div id="info"></div>
     <div id="insSrc" class="hint"></div>
-    <div class="btns">
+    <div class="btns" id="mainBtns">
       <button id="bSeed" class="p" data-i18n="btn.new"></button>
       <input id="seedIn" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" data-i18n-title="seed.title">
       <button id="bPrev" data-i18n="btn.prev" data-i18n-title="btn.prev.title" disabled></button>
@@ -144,6 +169,7 @@
       <div id="insPanel"></div>
     </details>
   </div>
+  <div id="mbar"></div>
 </div>
 
 <script src="engine/i18n.js"></script>
@@ -566,7 +592,7 @@ $('fLoad').onchange = () => {
   rd.onload = () => {
     const txt = String(rd.result), m = txt.match(/<script type="application\/json" id="nanhwa-state">([\s\S]*?)<\/script>/);
     let st = null; try { st = JSON.parse(m ? m[1] : txt); } catch (e) { st = null; }
-    if (st && st.P) { if (Exporter.applyState(migrateState(st))) { $('busy').textContent = I18N.t('exp.loaded'); if (st.screen && window.Hang && Hang.offerScreen) Hang.offerScreen(st); } }
+    if (st && st.P) { if (Exporter.applyState(migrateState(st))) { Exporter.say(I18N.t('exp.loaded'), true); if (st.screen && window.Hang && Hang.offerScreen) Hang.offerScreen(st); } }
     else Exporter.loadFile(f);
   };
   rd.readAsText(f);
@@ -583,7 +609,32 @@ $('fLoad').onchange = () => {
 })();
 window.onLangChange = () => { if (ddOpen) ddOpen.close(false); hideTip(); fillAll(); syncFormat(); syncDetail(); showSeed(); showInfo(); if (Inscribe.relabel) Inscribe.relabel(); };
 window.setP = (o) => { Object.assign(P, o); syncRock(); syncFormat(); for (const k in inputs) { inputs[k].inp.value = P[k]; inputs[k].show(); } regen(); };
-window.addEventListener('resize', resize);
+// 좁은 화면 배치 (A안, 사용자 2026-12-29): 자주 쓰는 단추(새 그림·이전·저장·화면에 걸기)는 맨 아래 막대로, '오늘의 난'은 그림 밑 한 줄로. 넓어지면 제자리로
+const COMPACT = matchMedia('(max-width:560px), (max-width:760px) and (orientation:portrait)');
+const LYING = matchMedia('(max-height:500px) and (orientation:landscape) and (pointer:coarse)');
+window.placeLayout = () => {
+  const on = COMPACT.matches;
+  if (on !== document.documentElement.classList.contains('compact') && document.activeElement && document.activeElement.matches('#panel input[type=text], #panel textarea')) return;   // 글을 넣는 중(자판이 올라와 화면이 바뀜)에는 옮기지 않음. 칸을 벗어나면 다시 불림
+  const put = (box, ids) => { for (const id of ids) { const e = $(id); if (e) box.appendChild(e); } };
+  const lying = !on && LYING.matches;
+  document.documentElement.classList.toggle('compact', on); document.documentElement.classList.toggle('lying', lying);
+  const bar = $('mbar'), main = $('mainBtns'), badge = $('todayBadge'), panel = $('panel');
+  if (on !== bar.contains($('bSeed'))) {
+    for (const id of ['busy', 'note']) { if (on) $('wrap').insertBefore($(id), bar); else panel.insertBefore($(id), panel.querySelector('details')); }
+    if (on) put(bar, ['bSeed', 'bPrev', 'bSave', 'bHang']);
+    else { const brk = main.querySelector('.brk'); put(main, ['bSeed', 'seedIn', 'bPrev']); main.appendChild(brk); put(main, ['bSave', 'bLoad', 'openInfo', 'fLoad', 'bHang']); }
+  }
+  if (badge) { if (on) { if (badge.parentElement !== $('wrap')) $('wrap').insertBefore(badge, panel); } else if (lying) { if (badge.parentElement !== panel) panel.insertBefore(badge, panel.firstChild); } else if (badge.parentElement !== $('frame')) $('frame').appendChild(badge); }
+};
+// 창 크기가 바뀌면 그림을 다시 짓지 않고 보이는 크기만 맞춤 (폰 자판이 올라올 때도 불림)
+const onResize = () => {
+  placeLayout(); refit();
+  const a = document.activeElement; if (a && a.matches('#panel input[type=text], #panel textarea')) a.scrollIntoView({ block: 'nearest' });   // 자판에 밀려 글 넣는 칸이 가려지지 않게
+};
+window.addEventListener('resize', onResize);
+COMPACT.addEventListener('change', onResize);
+$('panel').addEventListener('focusout', () => setTimeout(() => { if (COMPACT.matches !== document.documentElement.classList.contains('compact')) onResize(); }, 0));
+placeLayout();
 if (Exporter.initialState) Exporter.applyState(migrateState(Exporter.initialState), true);
 else P.seed = (window.Hang && Hang.firstVisitSeed && Hang.firstVisitSeed()) ?? ((Math.random() * 1e6) | 0);   // 첫 그림도 접속할 때마다 새로 (사용자 2026-12-07. 엔진 기본값 7은 회귀용으로 그대로)   // 저장한 HTML에서 넘어온 상태
 resize();

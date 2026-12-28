@@ -1730,7 +1730,7 @@ function addButton() {
 if (FROM_URL) root.classList.add('hang', 'hang-boot');   // 편집 화면이 잠깐 비치지 않게
 addEventListener('DOMContentLoaded', () => {
   addButton(); motRow(); if (!FROM_URL) editorMotion();
-  const bd = document.createElement('div'); bd.id = 'todayBadge'; bd.hidden = true; $('frame').appendChild(bd);
+  const bd = document.createElement('div'); bd.id = 'todayBadge'; bd.hidden = true; $('frame').appendChild(bd); if (window.placeLayout) placeLayout();
   { const osr = window.onSceneReady; window.onSceneReady = sc => { if (osr) osr(sc); syncBadge(); }; }
   { const olc = window.onLangChange; window.onLangChange = () => { if (olc) olc(); syncBadge(); syncMotRow(); relabel(); }; }
   syncBadge();

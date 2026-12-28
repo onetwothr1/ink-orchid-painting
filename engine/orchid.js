@@ -1795,12 +1795,28 @@ function drawOverlay() {
 // ───────────────────────── 화면 · 루프 ─────────────────────────
 let dirty = true, t = 0, sizedKey = '', appliedStyleKey = '', genMs = 0;
 const FIXED_LONG = 1400;
-// long: 내부 해상도 긴 변. 걸어 두기(P.aspect)는 화면비가 극단이어도 짧은 변이 너무 작지 않게 늘림
-function sizeCanvas(ratio, long = FIXED_LONG) {
-  const st = document.getElementById('stage');
-  const availH = st.clientHeight - 32, availW = st.clientWidth - 32;
+// 그림 칸(#stage) 안에 들어가는 화면 크기. 좁은 화면(html.compact)은 칸 높이가 화폭 비율(--ar)에 따라 달라지고 여백이 작음
+let fitRatio = 1;
+function fitBox(ratio) {
+  const st = document.getElementById('stage'), de = document.documentElement;
+  fitRatio = ratio; if (st.style && st.style.setProperty) st.style.setProperty('--ar', ratio);
+  const pad = de && de.classList.contains('compact') && !de.classList.contains('hang') ? 16 : 32;
+  const availH = Math.max(40, st.clientHeight - pad), availW = Math.max(40, st.clientWidth - pad);
   let h = availH, w = h * ratio;
   if (w > availW) { w = availW; h = w / ratio; }
+  return [w, h];
+}
+// 창 크기만 바뀌었을 때: 그림은 그대로 두고 화면 크기만 (걸어 둔 동안은 hang.js 가 맡음)
+function refit() {
+  if (document.documentElement.classList.contains('hang')) return;
+  const [w, h] = fitBox(fitRatio);
+  for (const id of ['cv', 'ov', 'ins', 'daIns']) { const c = document.getElementById(id); if (c) { c.style.width = w + 'px'; c.style.height = h + 'px'; } }
+  sizedKey = [w, h, cv.width, cv.height].join();
+  if (window.Inscribe && Inscribe.sel) Inscribe.sel.set(Inscribe.sel.get());   // 고른 표시(점선·손잡이)의 굵기를 새 크기에 맞춤
+}
+// long: 내부 해상도 긴 변. 걸어 두기(P.aspect)는 화면비가 극단이어도 짧은 변이 너무 작지 않게 늘림
+function sizeCanvas(ratio, long = FIXED_LONG) {
+  const [w, h] = fitBox(ratio);
   // 내부 해상도는 화폭 비율만으로 정함(긴 변 FIXED_LONG px). 계획이 픽셀로 지어지므로, 창 크기에 따라 같은 시드의 그림이 달라지지 않게 함 (2026-11-28). 화면에는 CSS 로 맞춤
   const cw = ratio < 1 ? Math.round(long * ratio) : long, ch = ratio < 1 ? long : Math.round(long / ratio);
   const key = [w, h, cw, ch].join();
